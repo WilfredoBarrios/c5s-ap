@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use or implement C5S-AP, please cite it as below."
+type: software
+title: "C5S-AP: Coding5s Advisory Protocol"
+abstract: "An open protocol for three-party advisory sessions between users, AI agents and software. The skill teaches the method; the software answers the agent's questions with verified knowledge, supplies its own interface terms in the user's language, and only reveals what its interface lets the user do."
+authors:
+  - family-names: Barrios
+    given-names: Wilfredo
+    affiliation: "Coding5s, Guatemala"
+version: "1.0"
+date-released: "2026-12-09"
+license: CC-BY-4.0
+repository-code: "https://github.com/WilfredoBarrios/c5s-ap"
+url: "https://github.com/WilfredoBarrios/c5s-ap"
+keywords:
+  - ai-agents
+  - agent-skills
+  - protocol
+  - mcp
+  - cli
+  - human-in-the-loop
+  - asking-skills

@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0 · 2026-12-09
+- First publication of the C5S-AP specification (en, es).
+- Pattern document: *Asking Skills* (en, es).
+- Wrapper templates: `SKILL.md`, `AGENTS.md`, MCP configuration, `about` response.
+- Voluntary adopters registry.
+- Generic contract test (`contract-test/`, MIT), with an English README.
+- Review before publication:
+  - `ADOPTERS.md`: every application is listed as *In development* (no availability or release dates).
+  - README, *Asking Skills* and the specification now point to `contract-test/` instead of announcing it for later.
+  - English specification: added the sentence that C5S-AP is not the Coding5s framework, as in the Spanish version.
+  - `LICENSE` and both READMEs: `contract-test/` is MIT, like `templates/`.
+  - Added a minimal `.gitignore`; a local helper script is no longer part of the repository.
