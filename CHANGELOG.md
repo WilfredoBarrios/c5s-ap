@@ -6,6 +6,7 @@
 - Wrapper templates: `SKILL.md`, `AGENTS.md`, MCP configuration, `about` response.
 - Voluntary adopters registry.
 - Generic contract test (`contract-test/`, MIT), with an English README.
+- Roles named in section 1 of the specification: user, interpreter (the AI agent), advisor (the console binary), interface and optional runner, with their relationship rules and two Mermaid diagrams (also in the READMEs). "Query gate" is now "advisor". No command, envelope field or exit code changed.
 - Review before publication:
   - `ADOPTERS.md`: every application is listed as *In development* (no availability or release dates).
   - README, *Asking Skills* and the specification now point to `contract-test/` instead of announcing it for later.

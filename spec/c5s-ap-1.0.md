@@ -16,40 +16,87 @@
 
 ---
 
-## 1. The idea
+## 1. Roles
 
-> The application knows what can be done and how. The user knows what they want to achieve. The agent is the advisor between them: it asks the application, asks the user, proposes real options and teaches.
+> **The user decides, the interpreter proposes and the advisor confirms.**
 
+- **User:** the person. Decides what they want and makes the decisions that are theirs.
+- **Interpreter:** the AI agent (Claude Code, Codex, Antigravity or another). Talks with the user in the user's language and with the advisor in the protocol's language.
+- **Advisor:** the application's console binary (in Ixim: `ixim-blueprint.exe`). Knows everything the application lets the user do: answers, teaches, validates, fixes, and builds the draft and a small sample.
+- **Interface:** the windowed application (in Ixim: Ixim Studio). There the user reviews, polishes and produces the final result.
+- **Runner** (optional): produces the final result at volume, without windows (in Ixim, in the future: `ixim-cli`).
+
+```mermaid
+flowchart LR
+  U["User<br/>decides"] <-- "user's language" --> I["Interpreter<br/>AI agent"]
+  I <-- "C5S-AP (English, JSON)" --> A["Advisor<br/>console binary"]
+  A -- "draft + sample" --> F[("Draft file")]
+  F --> UI["Interface<br/>windows app"]
+  F -.-> R["Runner<br/>optional"]
+  U <--> UI
+  U -.-> R
 ```
- User  ◀── their language ──▶  AI agent  ◀── English (C5S-AP) ──▶  Application (query gate)
- decides                       advisor and interpreter             specialist: confirms, tests, verifies
+
+| Entity | Does | Never |
+|---|---|---|
+| User | Says what they need, decides, polishes and produces in the interface | Needs to know the protocol, English or the syntax |
+| Interpreter | Asks, translates, proposes, writes the draft, reports | Decides for the user; uses anything the advisor did not confirm; invents interface names |
+| Advisor | Teaches, answers, validates, fixes, builds the draft and the sample | Talks to the user; reveals anything beyond what the interface allows (section 9); produces the final result |
+| Interface | Opens the draft, lets the user polish it and produces the final result | — |
+| Runner (optional) | Produces the final result at volume | — |
+
+**Relationship rules:**
+1. The user **never** talks to the advisor, and the advisor **never** talks to the user. The interpreter is always between them.
+2. The user does work with the interface (and with the runner, if there is one): that is where they receive and finish the result.
+3. **The user decides, the interpreter proposes and the advisor confirms.** When a decision belongs to the user, the advisor marks it with `ask_user` and its real options, and the interpreter asks the user.
+4. **Nothing unconfirmed:** everything the interpreter puts in the result or reports to the user came from an advisor response.
+5. **The advisor teaches its own language:** the skill (or wrapper) only tells the interpreter that the advisor exists, where it is, to start with `hello` and `guide`, and the golden rule. The method, the vocabulary, the draft format and the examples are taught by the advisor.
+6. **The interface's words come from the advisor** (`user_terms`): the interpreter translates ideas, not interface names.
+7. **The advisor points out; it does not silently change the intent.** A technical error comes back with `suggestion` and the interpreter fixes the draft. Anything that would change what the user asked for goes up to the user as a question.
+8. **The advisor has no memory:** each query is independent and deterministic. The interpreter remembers the conversation; the work lives in the **draft**.
+9. **The final result comes from the interface or the runner,** never from the advisor. The advisor delivers the draft ready to open and a small sample that proves it.
+
+**A typical session:**
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant I as Interpreter
+  participant A as Advisor
+  U->>I: what they need (their language)
+  I->>A: hello, guide
+  A-->>I: version, method, rules
+  I->>A: search / explain / can
+  A-->>I: terms, verified examples, yes-no with alternative
+  I->>A: validate (draft)
+  A-->>I: error + suggestion
+  I->>A: validate (fixed draft)
+  A-->>I: ask_user (real options)
+  I->>U: one question, with options
+  U->>I: decision
+  I->>A: build, sample
+  A-->>I: draft file + sample + report
+  I->>U: report (their language, interface terms)
+  Note over U: opens the draft in the Interface to polish and produce the final result
 ```
-
-What each party **never** does:
-
-| Party | Never… |
-|---|---|
-| User | needs English, the protocol or the syntax to get what they want |
-| Agent | makes the user's decisions; uses anything the application did not confirm; translates an interface term in its own way |
-| Application | talks to the user directly; assumes which agent is asking; reveals anything outside its scope (section 9) |
 
 ## 2. Principles
-1. **The application is the single source of truth** about what can be done, and answers with what **the installed version** ships.
-2. **Nothing unconfirmed:** everything the agent puts in the result came from an application response.
-3. **The skill is a method, not a manual:** knowledge lives in the application; the skill teaches how to ask.
+1. **The advisor is the single source of truth** about what the application can do, and answers with what **the installed version** ships.
+2. **Nothing unconfirmed:** everything the interpreter puts in the result came from an advisor response.
+3. **The skill is a method, not a manual:** knowledge lives in the advisor; the skill teaches how to ask.
 4. **Short, structured answers:** each query spends little of the agent's context.
 5. **A "no" with an alternative and an error with a fix** are useful answers.
 6. **Test without side effects** before building.
 7. **Few questions to the user, always with real options,** never one that can be inferred.
-8. **Draft in the agent, polish in the application:** the result is finished in the interface.
-9. **English between agent and application; the user's language with the user;** official terms come from the application.
-10. **Only what the user could do in the interface:** the query gate reveals nothing more (section 9).
+8. **Draft with the advisor, polish in the interface:** the final result comes from the interface or the runner.
+9. **English between interpreter and advisor; the user's language with the user;** official terms come from the advisor.
+10. **Only what the user could do in the interface:** the advisor reveals nothing more (section 9).
 11. **Agent-independent:** each agent only adds a thin wrapper.
 
 ## 3. Transport
 
 ### 3.1 Command line (required)
-- **A console executable** for each application (for example `ixim-blueprint.exe` or `kawex-notebook.exe`), with no graphical interface.
+- **The advisor:** a console executable for each application (for example `ixim-blueprint.exe` or `kawex-notebook.exe`), with no graphical interface.
 - **Command shape:** `<exe> <command> [arguments] [--user-lang xx] [--input file|-]`.
 - **Output:** always **a single JSON object** on standard output (UTF-8), with the envelope of section 4. No colors, progress bars or decorated text. Technical diagnostics, if any, go to standard error.
 - **Input:** long content or content with symbols (expressions, recipes, drafts) is passed by file or standard input (`--input -`), so it does not break in any shell.
@@ -211,9 +258,9 @@ Each application adds its own with the same envelope (sections 11 and 15.3).
 - **Created content** (values, texts, field names the user asks for) is in the user's language. The protocol never leaks into the content.
 - **If the user speaks a language the interface does not have,** the application returns terms in the closest interface language and says so (`user_terms.lang`). The agent explains in the user's language and quotes the buttons as they appear.
 
-## 9. Confidentiality: what a query gate may say
+## 9. Confidentiality: what an advisor may say
 
-**Rule:** the application answers **only what the user could do or see in its interface,** with the detail needed to do it well. Nothing else.
+**Rule:** the advisor answers **only what the user could do or see in its interface,** with the detail needed to do it well. Nothing else.
 
 | May say | Never says |
 |---|---|
@@ -233,11 +280,11 @@ Each application adds its own with the same envelope (sections 11 and 15.3).
 - **No network.** Writes only where told (`--out`) and **never overwrites without `--overwrite`**.
 - **`try`, `validate`, `explain`, `search`, `can`, `inspect` and `preview` write nothing,** except the requested image.
 - **Input is read with limits** on size, depth and time, with safe readers (YAML without aliases or custom tags). It never executes user code.
-- **Samples and previews are small by design:** producing the final result at scale is not the query gate's job.
+- **Samples and previews are small by design:** producing the final result at scale is the job of the interface or the runner, not the advisor's.
 
 ## 11. Known adoptions (the Coding5s suite, first implementation)
 
-| Application | Query gate | Own commands | Prefix |
+| Application | Advisor | Own commands | Prefix |
 |---|---|---|---|
 | **Ixim** (synthetic data) | `ixim-blueprint.exe` | `inspect`, `preview` (diagram), `sample`, `draft format`; topics: field types, options, relations, messengers, formulas, intentional errors, formats, limits | `IXB` |
 | **K'awex** (math notebook) | `kawex-notebook.exe` | `recipe`, `bundle`, `preview` (plot) | `KWX` |
@@ -285,7 +332,7 @@ C5S-AP assumes nothing about the domain: it works for a data generator, an image
 `hello` declares the level (`"conformance": "core" | "full" | "full+mcp"`).
 
 ### 15.2 Steps to implement it
-1. **Choose the gate:** a console executable separate from the interface, or a console mode of the same program. Always windowless.
+1. **Choose the advisor:** a console executable separate from the interface, or a console mode of the same program. Always windowless.
 2. **Build the map (`capabilities`):** the topics of what the interface lets the user do.
 3. **Write the cards (`explain`):** one per configurable element, with an example that runs in the tests. The coverage test makes sure nothing in the interface is left without a card.
 4. **Define the draft:** the text format the agent uses to describe what it wants to build (`draft format`), with `validate`/`build` on it.
@@ -302,10 +349,10 @@ C5S-AP assumes nothing about the domain: it works for a data generator, an image
 
 A user who watches an agent work with C5S-AP software may ask how it is done. That is a chance to spread the protocol, **without turning the advisory session into advertising.**
 
-**Rule for the agent** (it goes in `guide` and in every wrapper):
-- **Only if the user asks or shows curiosity** about how the agent and the software are connected, the agent calls `about` and explains it **in the user's language, in 3 to 6 lines**:
+**Rule for the interpreter** (it goes in `guide` and in every wrapper):
+- **Only if the user asks or shows curiosity** about how the interpreter and the software are connected, the interpreter calls `about` and explains it **in the user's language, in 3 to 6 lines**:
   1. what C5S-AP is;
-  2. how the three parties work together (user, agent and software);
+  2. how the parties work together (user, interpreter, advisor and interface);
   3. that **any software can implement it**, with its own skill;
   4. the link to the specification.
 - **It never brings it up unprompted,** and does not repeat it in the same session.
@@ -316,7 +363,7 @@ A user who watches an agent work with C5S-AP software may ask how it is done. Th
 "data": {
   "protocol": "C5S-AP",
   "version": "1.0",
-  "summary": "C5S-AP is an open protocol for three-party advisory sessions between a user, an AI agent and a piece of software. The software answers the agent's questions about what it can do (with verified examples), lets it test and validate without side effects, and supplies its own interface terms in the user's language. The agent guides the user with few questions and real options. The skill only teaches the method; the knowledge lives in the software, so it never goes stale.",
+  "summary": "C5S-AP is an open protocol for advisory sessions between a user, an interpreter (the AI agent) and an advisor (the software's console binary). The advisor answers the interpreter's questions about what the software can do (with verified examples), lets it test and validate without side effects, and supplies the interface terms in the user's language. The interpreter guides the user with few questions and real options; the user polishes and produces the final result in the software's interface. The skill only teaches the method; the knowledge lives in the advisor, so it never goes stale.",
   "benefits": ["The agent never invents options", "Always matches the installed version", "Works with any agent (CLI or MCP)", "The user learns the software while working"],
   "adopt": "Any software can implement it: see the conformance levels and the step-by-step guide in the specification.",
   "spec_url": "https://github.com/WilfredoBarrios/c5s-ap",

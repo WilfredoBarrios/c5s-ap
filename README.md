@@ -8,10 +8,18 @@ AI agents usually learn a piece of software from a skill that works like a manua
 
 **C5S-AP flips that.** The skill teaches the *method*; the knowledge lives in the software, which answers the agent's questions with verified examples. And the agent does not only talk to the software: it helps the user ask for what they really need, shows them real options, and teaches them the tool while it works.
 
+```mermaid
+flowchart LR
+  U["User<br/>decides"] <-- "user's language" --> I["Interpreter<br/>AI agent"]
+  I <-- "C5S-AP (English, JSON)" --> A["Advisor<br/>console binary"]
+  A -- "draft + sample" --> F[("Draft file")]
+  F --> UI["Interface<br/>windows app"]
+  F -.-> R["Runner<br/>optional"]
+  U <--> UI
+  U -.-> R
 ```
- User  ◀── their language ──▶  AI agent  ◀── English (C5S-AP) ──▶  Software
- decides                       asks, proposes, teaches             confirms, tests, verifies
-```
+
+Roles and rules: [section 1 of the specification](spec/c5s-ap-1.0.md#1-roles).
 
 ## Why
 - **The agent never invents:** everything in the result was confirmed by the software.
@@ -42,7 +50,7 @@ AI agents usually learn a piece of software from a skill that works like a manua
 **Conformance levels:** **Core** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Full** (+ `search`, `can`, `try`, `validate`, `build`) → **Full + MCP**.
 
 ## Implement it in your software
-1. Add a windowless query gate: a console executable or mode.
+1. Add an advisor: a windowless console executable or mode.
 2. Write the `capabilities` map and one `explain` card per configurable element, each with an example that runs in your tests.
 3. Define a text draft format, with `validate` and `build`.
 4. Write `guide`: the method for agents and the conversation rules for your users.

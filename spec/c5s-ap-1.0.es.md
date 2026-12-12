@@ -16,40 +16,87 @@
 
 ---
 
-## 1. La idea
+## 1. Roles
 
-> La aplicación sabe qué se puede hacer y cómo. El usuario sabe qué quiere lograr. El agente es el asesor que los une: le pregunta a la aplicación, le pregunta al usuario, le propone opciones reales y le enseña.
+> **El usuario decide, el intérprete propone y el asesor confirma.**
 
+- **Usuario:** la persona. Decide qué quiere y toma las decisiones que le tocan.
+- **Intérprete:** el agente de IA (Claude Code, Codex, Antigravity u otro). Conversa con el usuario en su idioma y con el asesor en el idioma del protocolo.
+- **Asesor:** el binario de consola de la aplicación (en Ixim: `ixim-blueprint.exe`). Sabe todo lo que la aplicación permite hacer: responde, enseña, valida, corrige y construye el borrador y una muestra pequeña.
+- **Interfaz:** la aplicación con ventanas (en Ixim: Ixim Studio). Ahí el usuario revisa, pule y produce el resultado final.
+- **Ejecutor** (opcional): produce el resultado final en volumen, sin ventanas (en Ixim, en el futuro: `ixim-cli`).
+
+```mermaid
+flowchart LR
+  U["Usuario<br/>decide"] <-- "idioma del usuario" --> I["Intérprete<br/>agente de IA"]
+  I <-- "C5S-AP (inglés, JSON)" --> A["Asesor<br/>binario de consola"]
+  A -- "borrador + muestra" --> F[("Borrador")]
+  F --> UI["Interfaz<br/>aplicación con ventanas"]
+  F -.-> R["Ejecutor<br/>opcional"]
+  U <--> UI
+  U -.-> R
 ```
- Usuario  ◀── su idioma ──▶  Agente de IA  ◀── inglés (C5S-AP) ──▶  Aplicación (puerta de consultas)
- decide                      asesor e intérprete                   especialista: confirma, prueba, verifica
+
+| Entidad | Hace | Nunca |
+|---|---|---|
+| Usuario | Dice qué necesita, decide, pule y produce en la interfaz | Necesita saber el protocolo, inglés o la sintaxis |
+| Intérprete | Pregunta, traduce, propone, escribe el borrador, reporta | Decide por el usuario; usa algo que el asesor no confirmó; inventa nombres de la interfaz |
+| Asesor | Enseña, responde, valida, corrige, construye borrador y muestra | Habla con el usuario; revela algo fuera de lo que la interfaz permite (sección 9); produce el resultado final |
+| Interfaz | Abre el borrador, permite pulirlo y produce el resultado final | — |
+| Ejecutor (opcional) | Produce el resultado final en volumen | — |
+
+**Reglas de relación:**
+1. El usuario **nunca** habla con el asesor, y el asesor **nunca** le habla al usuario. Entre los dos siempre está el intérprete.
+2. El usuario sí trabaja con la interfaz (y con el ejecutor, si existe): ahí recibe y termina el resultado.
+3. **El usuario decide, el intérprete propone y el asesor confirma.** Cuando una decisión es del usuario, el asesor la marca con `ask_user` y sus opciones reales, y el intérprete se la pregunta.
+4. **Nada sin confirmar:** todo lo que el intérprete pone en el resultado o le reporta al usuario salió de una respuesta del asesor.
+5. **El asesor enseña su propio idioma:** la skill (o envoltura) solo le dice al intérprete que el asesor existe, dónde está, que empiece con `hello` y `guide`, y la regla de oro. El método, el vocabulario, el formato del borrador y los ejemplos los enseña el asesor.
+6. **Las palabras de la interfaz las pone el asesor** (`user_terms`): el intérprete traduce ideas, no nombres de la interfaz.
+7. **El asesor señala; no cambia la intención en silencio.** Un error técnico vuelve con `suggestion` y el intérprete corrige el borrador. Lo que cambie lo que el usuario pidió sube al usuario como pregunta.
+8. **El asesor no tiene memoria:** cada consulta es independiente y determinista. La conversación la recuerda el intérprete; el trabajo vive en el **borrador**.
+9. **El resultado final sale de la interfaz o del ejecutor**, nunca del asesor. El asesor entrega el borrador listo para abrir y una muestra pequeña que lo prueba.
+
+**Una sesión típica:**
+
+```mermaid
+sequenceDiagram
+  participant U as Usuario
+  participant I as Intérprete
+  participant A as Asesor
+  U->>I: lo que necesita (en su idioma)
+  I->>A: hello, guide
+  A-->>I: versión, método, reglas
+  I->>A: search / explain / can
+  A-->>I: términos, ejemplos verificados, sí o no con alternativa
+  I->>A: validate (borrador)
+  A-->>I: error + suggestion
+  I->>A: validate (borrador corregido)
+  A-->>I: ask_user (opciones reales)
+  I->>U: una pregunta, con opciones
+  U->>I: decisión
+  I->>A: build, sample
+  A-->>I: archivo del borrador + muestra + informe
+  I->>U: informe (en su idioma, con los términos de la interfaz)
+  Note over U: abre el borrador en la Interfaz para pulirlo y producir el resultado final
 ```
-
-Lo que cada uno **nunca** hace:
-
-| Participante | Nunca… |
-|---|---|
-| Usuario | necesita saber inglés, el protocolo ni la sintaxis para obtener lo que quiere |
-| Agente | decide lo que le toca al usuario; usa algo que la aplicación no confirmó; traduce a su manera un término de la interfaz |
-| Aplicación | le habla al usuario directamente; supone qué agente le pregunta; revela algo fuera de su alcance (sección 9) |
 
 ## 2. Principios
-1. **La aplicación es la única fuente de verdad** de lo que se puede hacer, y responde con lo que trae **la versión instalada**.
-2. **Nada sin confirmar:** todo lo que el agente pone en el resultado salió de una respuesta de la aplicación.
-3. **La skill es un método, no un manual:** el conocimiento vive en la aplicación; la skill enseña a preguntar.
+1. **El asesor es la única fuente de verdad** de lo que la aplicación puede hacer, y responde con lo que trae **la versión instalada**.
+2. **Nada sin confirmar:** todo lo que el intérprete pone en el resultado salió de una respuesta del asesor.
+3. **La skill es un método, no un manual:** el conocimiento vive en el asesor; la skill enseña a preguntar.
 4. **Respuestas cortas y estructuradas:** cada consulta gasta poca memoria del agente.
 5. **El «no» con alternativa y el error con corrección** son respuestas útiles.
 6. **Probar sin consecuencias** antes de crear.
 7. **Pocas preguntas al usuario, siempre con opciones** reales, ninguna que se pueda deducir.
-8. **Borrador en el agente, pulido en la aplicación:** el resultado se termina en la interfaz.
-9. **Inglés entre agente y aplicación; el idioma del usuario con el usuario;** los términos oficiales los pone la aplicación.
-10. **Solo lo que el usuario podría hacer en la interfaz:** la puerta de consultas no revela nada más (sección 9).
+8. **Borrador con el asesor, pulido en la interfaz:** el resultado final sale de la interfaz o del ejecutor.
+9. **Inglés entre intérprete y asesor; el idioma del usuario con el usuario;** los términos oficiales los pone el asesor.
+10. **Solo lo que el usuario podría hacer en la interfaz:** el asesor no revela nada más (sección 9).
 11. **Independiente del agente:** cada agente solo agrega una envoltura delgada.
 
 ## 3. Transporte
 
 ### 3.1 Línea de comandos (obligatorio)
-- **Ejecutable de consola** propio de cada aplicación, por ejemplo `ixim-blueprint.exe` o `kawex-notebook.exe`, sin interfaz gráfica.
+- **El asesor:** un ejecutable de consola propio de cada aplicación, por ejemplo `ixim-blueprint.exe` o `kawex-notebook.exe`, sin interfaz gráfica.
 - **Forma de cada orden:** `<exe> <orden> [argumentos] [--user-lang xx] [--input archivo|-]`.
 - **Salida:** siempre **un solo objeto JSON** en la salida estándar (UTF-8), con el sobre de la sección 4. Nada de colores, barras ni texto decorado. Los mensajes técnicos de diagnóstico, si los hay, van a la salida de errores.
 - **Entrada:** lo largo o con símbolos (expresiones, recetas, borradores) se pasa por archivo o por la entrada estándar (`--input -`), para que no se rompa en ninguna consola.
@@ -211,9 +258,9 @@ Cada aplicación agrega las suyas con el mismo sobre (sección 11).
 - **El contenido que se crea** (valores, textos, nombres de campos que pide el usuario) va en el idioma del usuario. El protocolo nunca se filtra al contenido.
 - **Si el usuario habla un idioma que la interfaz no tiene,** la aplicación da los términos en el idioma de interfaz más cercano y lo dice (`user_terms.lang`). El agente explica en el idioma del usuario y cita los botones tal como aparecen.
 
-## 9. Confidencialidad: qué puede decir una puerta de consultas
+## 9. Confidencialidad: qué puede decir un asesor
 
-**Regla:** la aplicación responde **solo lo que el usuario podría hacer o ver en su interfaz**, con el detalle necesario para hacerlo bien. Nada más.
+**Regla:** el asesor responde **solo lo que el usuario podría hacer o ver en su interfaz**, con el detalle necesario para hacerlo bien. Nada más.
 
 | Sí puede decir | Nunca dice |
 |---|---|
@@ -233,11 +280,11 @@ Cada aplicación agrega las suyas con el mismo sobre (sección 11).
 - **Sin red.** Escribe solo donde se le indica (`--out`) y **nunca sobrescribe sin `--overwrite`**.
 - **`try`, `validate`, `explain`, `search`, `can`, `inspect` y `preview` no escriben nada,** salvo la imagen pedida.
 - **La entrada se lee con límites** de tamaño, profundidad y tiempo, con lectores seguros (YAML sin alias ni etiquetas propias). Nunca ejecuta código del usuario.
-- **La muestra y la vista previa son pequeñas por diseño:** producir el resultado final a gran escala no es tarea de la puerta de consultas.
+- **La muestra y la vista previa son pequeñas por diseño:** producir el resultado final a gran escala es tarea de la interfaz o del ejecutor, no del asesor.
 
 ## 11. Adopciones conocidas (la suite Coding5s, primera implementación)
 
-| Aplicación | Puerta de consultas | Órdenes propias | Prefijo |
+| Aplicación | Asesor | Órdenes propias | Prefijo |
 |---|---|---|---|
 | **Ixim** (datos sintéticos) | `ixim-blueprint.exe` | `inspect`, `preview` (diagrama), `sample`, `draft format`; temas: field types, options, relations, messengers, formulas, intentional errors, formats, limits | `IXB` |
 | **K'awex** (cuaderno matemático) | `kawex-notebook.exe` | `recipe`, `bundle`, `preview` (gráfica) | `KWX` |
@@ -285,7 +332,7 @@ C5S-AP no supone nada sobre el dominio: sirve para un generador de datos, un edi
 `hello` declara el nivel (`"conformance": "core" | "full" | "full+mcp"`).
 
 ### 15.2 Pasos para implementarlo
-1. **Elegir la puerta:** un ejecutable de consola aparte de la interfaz, o un modo de consola del mismo programa. Siempre sin ventanas.
+1. **Elegir el asesor:** un ejecutable de consola aparte de la interfaz, o un modo de consola del mismo programa. Siempre sin ventanas.
 2. **Hacer el mapa (`capabilities`):** los temas de lo que la interfaz permite hacer.
 3. **Escribir las fichas (`explain`):** una por cada elemento configurable, con un ejemplo que se ejecuta en las pruebas. La prueba de cobertura obliga a que nada de la interfaz quede sin ficha.
 4. **Definir el borrador:** el formato de texto con el que el agente describe lo que quiere crear (`draft format`), y `validate`/`build` sobre él.
@@ -302,10 +349,10 @@ C5S-AP no supone nada sobre el dominio: sirve para un generador de datos, un edi
 
 Un usuario que ve trabajar al agente con un software C5S-AP puede preguntarle cómo lo hace. Eso es una oportunidad para difundir el protocolo, **sin convertir la asesoría en publicidad**.
 
-**Regla para el agente** (va en `guide` y en cada envoltura):
-- **Solo si el usuario pregunta o muestra curiosidad** por cómo funciona la conexión entre el agente y el software, el agente llama a `about` y lo explica **en el idioma del usuario, en 3 a 6 líneas**:
+**Regla para el intérprete** (va en `guide` y en cada envoltura):
+- **Solo si el usuario pregunta o muestra curiosidad** por cómo funciona la conexión entre el intérprete y el software, el intérprete llama a `about` y lo explica **en el idioma del usuario, en 3 a 6 líneas**:
   1. qué es C5S-AP;
-  2. cómo trabajan los tres (usuario, agente y software);
+  2. cómo trabajan juntos (usuario, intérprete, asesor e interfaz);
   3. que **cualquier software puede implementarlo**, con su propia skill;
   4. el enlace a la especificación.
 - **Nunca lo menciona sin que el usuario pregunte,** ni lo repite en la misma sesión.
@@ -316,7 +363,7 @@ Un usuario que ve trabajar al agente con un software C5S-AP puede preguntarle c�
 "data": {
   "protocol": "C5S-AP",
   "version": "1.0",
-  "summary": "C5S-AP is an open protocol for three-party advisory sessions between a user, an AI agent and a piece of software. The software answers the agent's questions about what it can do (with verified examples), lets it test and validate without side effects, and supplies its own interface terms in the user's language. The agent guides the user with few questions and real options. The skill only teaches the method; the knowledge lives in the software, so it never goes stale.",
+  "summary": "C5S-AP is an open protocol for advisory sessions between a user, an interpreter (the AI agent) and an advisor (the software's console binary). The advisor answers the interpreter's questions about what the software can do (with verified examples), lets it test and validate without side effects, and supplies the interface terms in the user's language. The interpreter guides the user with few questions and real options; the user polishes and produces the final result in the software's interface. The skill only teaches the method; the knowledge lives in the advisor, so it never goes stale.",
   "benefits": ["The agent never invents options", "Always matches the installed version", "Works with any agent (CLI or MCP)", "The user learns the software while working"],
   "adopt": "Any software can implement it: see the conformance levels and the step-by-step guide in the specification.",
   "spec_url": "https://github.com/WilfredoBarrios/c5s-ap",

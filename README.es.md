@@ -8,10 +8,18 @@ Los agentes de IA suelen aprender un software con una skill que funciona como ma
 
 **C5S-AP lo invierte.** La skill enseña el *método*; el conocimiento vive en el software, que responde las preguntas del agente con ejemplos verificados. Y el agente no solo habla con el software: ayuda al usuario a pedir lo que de verdad necesita, le muestra opciones reales y le enseña la herramienta mientras trabaja.
 
+```mermaid
+flowchart LR
+  U["Usuario<br/>decide"] <-- "idioma del usuario" --> I["Intérprete<br/>agente de IA"]
+  I <-- "C5S-AP (inglés, JSON)" --> A["Asesor<br/>binario de consola"]
+  A -- "borrador + muestra" --> F[("Borrador")]
+  F --> UI["Interfaz<br/>aplicación con ventanas"]
+  F -.-> R["Ejecutor<br/>opcional"]
+  U <--> UI
+  U -.-> R
 ```
- Usuario  ◀── su idioma ──▶  Agente de IA  ◀── inglés (C5S-AP) ──▶  Software
- decide                      pregunta, propone, enseña              confirma, prueba, verifica
-```
+
+Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles).
 
 ## Por qué
 - **El agente nunca inventa:** todo lo que va en el resultado lo confirmó el software.
@@ -42,7 +50,7 @@ Los agentes de IA suelen aprender un software con una skill que funciona como ma
 **Niveles de conformidad:** **Básico** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Completo** (+ `search`, `can`, `try`, `validate`, `build`) → **Completo + MCP**.
 
 ## Impleméntalo en tu software
-1. Agrega una puerta de consultas sin ventanas: un ejecutable o un modo de consola.
+1. Agrega un asesor: un ejecutable o un modo de consola sin ventanas.
 2. Escribe el mapa `capabilities` y una ficha `explain` por cada elemento configurable, cada una con un ejemplo que se ejecuta en tus pruebas.
 3. Define un formato de borrador en texto, con `validate` y `build`.
 4. Escribe `guide`: el método para los agentes y las reglas de conversación con tus usuarios.
