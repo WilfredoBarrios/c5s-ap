@@ -49,13 +49,13 @@ A skill that documents everything has four problems:
 
 ```
  User   ◀──── their language ────▶   AI agent   ◀──── English (protocol) ────▶   Software
- (client: knows the goal,          (advisor and interpreter:                  (specialist: knows what is
+ (client: knows the goal,          (interpreter:                              (specialist: knows what is
   decides)                          asks, proposes, teaches)                   possible, tests, verifies)
 ```
 
 It is the structure of a **professional consultation**:
 - the client explains the need in their own language;
-- the advisor listens, asks a few questions and proposes options;
+- the interpreter listens, asks a few questions and proposes options;
 - the specialist confirms what is possible and how.
 
 The two professionals share a technical language, and the client never needs to learn it.
@@ -106,9 +106,9 @@ The skill leaves the user **more capable than before**:
 - it adjusts the amount of guidance to the user's experience;
 - **it delivers a draft to polish in the interface:** the agent does the heavy lifting and the user finishes the fine details.
 
-## 5. What the software must offer: the query gate
+## 5. What the software must offer: the advisor
 
-For the skill to ask, the software needs a **query gate**: a console executable, an MCP server, or both, with these rules:
+For the skill to ask, the software needs an **advisor**: a console executable, an MCP server, or both, with these rules:
 
 1. **Single source of truth:** it answers from the same code the application uses, with what the installed version ships.
 2. **Short, structured answers** in JSON, with size limits: a card fits on one screen, and a search returns 3 to 5 results.
@@ -134,7 +134,7 @@ Each response has **two layers**: a structured one to decide (`ok`, `code`, data
 
 ## 7. The confidentiality boundary
 
-> **The query gate answers only what the user could do or see in the interface, with the detail needed to do it well. Nothing else.**
+> **The advisor answers only what the user could do or see in the interface, with the detail needed to do it well. Nothing else.**
 
 | Yes | Never |
 |---|---|
@@ -223,7 +223,7 @@ The user only read Spanish. Every fact they received was confirmed by the softwa
 
 With a **fixed bank of real requests**: clear, ambiguous and out of scope, in several languages and with more than one agent. Each request is scored:
 
-1. Does the result open as valid in the application?
+1. Does the result open as valid in the interface?
 2. Is the result coherent?
 3. How many validation rounds did it take?
 4. Did it invent anything? This is checked automatically: everything used must appear in a logged response from the software.
@@ -262,7 +262,7 @@ Nothing in the pattern is specific to one domain. A synthetic data generator, a 
 | **Full + MCP** | full + an MCP server mode on the same code |
 
 **Steps:**
-1. Add a windowless query gate to your software (a console executable or mode).
+1. Add a windowless advisor to your software (a console executable or mode).
 2. Write the map (`capabilities`) and one card per configurable element (`explain`), each with an example that runs in your tests.
 3. Define a text draft format, with `validate` and `build` on it.
 4. Write `guide`: the method for the agent and the conversation rules for your users.
@@ -278,7 +278,7 @@ A user who watches an agent work with C5S-AP software may ask how it is done. Th
 ## 14. Status
 
 The pattern is being adopted across the Coding5s suite:
-- in **Ixim Studio** (synthetic data), with its query gate for building blueprints;
+- in **Ixim Studio** (synthetic data), with its advisor for building blueprints;
 - in **K'awex** (math notebook), with its own for building class notebooks;
 - later in **K'inClass** (school timetables) and **xlsFlow** (spreadsheet automation).
 

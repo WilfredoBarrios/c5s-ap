@@ -56,7 +56,29 @@ flowchart LR
 8. **The advisor has no memory:** each query is independent and deterministic. The interpreter remembers the conversation; the work lives in the **draft**.
 9. **The final result comes from the interface or the runner,** never from the advisor. The advisor delivers the draft ready to open and a small sample that proves it.
 
-**A typical session:**
+### 1.1 How a session works
+
+**The skill only introduces the advisor.** It tells the interpreter that the advisor exists, where it is, to start with `hello` and `guide`, and never to use anything the advisor has not confirmed. Everything else the interpreter learns from the advisor during the session.
+
+**Three layers:**
+
+| Layer | What it is | Who defines it |
+|---|---|---|
+| The envelope | The fixed shape of every response: `ok`, `data`, `error`, `ask_user`, `user_terms`, `next` | The protocol (the same in every software) |
+| The draft | The structured document where the interpreter describes what it wants to build. The interpreter does not give orders in free text | Each advisor, which teaches it with `draft format` and `draft example` |
+| The language | English between interpreter and advisor; the user's language between user and interpreter | The protocol |
+
+**Seven moments:**
+1. **Introduce itself** (`hello`): the advisor says who it is, its version, the protocol version and its level.
+2. **Teach the method** (`guide`): the advisor teaches the interpreter the steps and how to talk with the user.
+3. **Consult** (`capabilities`, `search`, `explain`, `can`): the map; the user's words turned into the advisor's terms; cards with verified examples; "is it possible?", always with an alternative.
+4. **Test without side effects** (`try`): rehearse a part without writing anything.
+5. **Validate** (`validate`): each problem comes back with code, message, suggestion and location (`path`). The interpreter fixes the draft and validates again. This is how the advisor corrects: it points out and suggests; it changes nothing on its own.
+6. **Stop when the decision is the user's** (`ask_user`): the advisor gives the real options and the interpreter asks the user.
+7. **Build and prove** (`build`, `sample`): the advisor delivers the draft ready to open in the interface, a small sample and its report. The interpreter reports to the user in their language, with the names from `user_terms`.
+
+- In every response, `next` suggests the interpreter's next step: the advisor guides the session.
+- At the Core level only moments 1 to 3 exist (with `capabilities` and `explain`); moments 4 to 7 belong to the Full level.
 
 ```mermaid
 sequenceDiagram

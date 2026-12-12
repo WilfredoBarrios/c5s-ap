@@ -49,13 +49,13 @@ Una skill que documenta todo tiene cuatro problemas:
 
 ```
  Usuario   ◀──── su idioma ────▶   Agente de IA   ◀──── inglés (protocolo) ────▶   Software
- (cliente: sabe qué quiere,        (asesor e intérprete:                          (especialista: sabe qué se
+ (cliente: sabe qué quiere,        (intérprete:                                   (especialista: sabe qué se
   decide)                           pregunta, propone, enseña)                     puede hacer, prueba, verifica)
 ```
 
 Es la estructura de una **asesoría profesional**:
 - el cliente explica qué necesita en su idioma;
-- el asesor lo escucha, le hace pocas preguntas y le propone opciones;
+- el intérprete lo escucha, le hace pocas preguntas y le propone opciones;
 - el especialista confirma qué es posible y cómo.
 
 Los dos profesionales hablan entre ellos en un idioma técnico común, y el cliente nunca necesita aprender ese idioma.
@@ -106,9 +106,9 @@ La skill deja al usuario **más capaz que antes**:
 - gradúa la guía según la experiencia;
 - **entrega un borrador para pulir en la interfaz:** el agente hace lo pesado y el usuario termina lo fino.
 
-## 5. Lo que el software tiene que ofrecer: la puerta de consultas
+## 5. Lo que el software tiene que ofrecer: el asesor
 
-Para que la skill pueda preguntar, el software necesita una **puerta de consultas**: un ejecutable de consola, un servidor MCP o los dos, con estas reglas:
+Para que la skill pueda preguntar, el software necesita un **asesor**: un ejecutable de consola, un servidor MCP o los dos, con estas reglas:
 
 1. **Única fuente de verdad:** responde desde el mismo código que usa la aplicación, con lo que trae la versión instalada.
 2. **Respuestas cortas y estructuradas** en JSON, con límite de tamaño: una ficha cabe en una pantalla, y una búsqueda da de 3 a 5 resultados.
@@ -134,7 +134,7 @@ Cada respuesta tiene **dos capas**: una estructurada para decidir (`ok`, `code`,
 
 ## 7. La frontera de confidencialidad
 
-> **La puerta de consultas responde solo lo que el usuario podría hacer o ver en la interfaz, con el detalle necesario para hacerlo bien. Nada más.**
+> **El asesor responde solo lo que el usuario podría hacer o ver en la interfaz, con el detalle necesario para hacerlo bien. Nada más.**
 
 | Sí | Nunca |
 |---|---|
@@ -223,7 +223,7 @@ El usuario solo leyó español. Cada dato que recibió lo confirmó el software,
 
 Con un **banco fijo de pedidos reales**: claros, ambiguos y fuera de alcance, en varios idiomas y con más de un agente. Se califica cada pedido:
 
-1. ¿El resultado abre válido en la aplicación?
+1. ¿El resultado abre válido en la interfaz?
 2. ¿El resultado es coherente?
 3. ¿Cuántas vueltas de validación necesitó?
 4. ¿Inventó algo? Se comprueba solo: todo lo usado debe aparecer en una respuesta registrada del software.
@@ -262,7 +262,7 @@ Nada del patrón es exclusivo de un dominio. Un generador de datos, un cuaderno 
 | **Completo + MCP** | lo completo + un modo servidor MCP sobre el mismo código |
 
 **Pasos:**
-1. Agrega a tu software una puerta de consultas sin ventanas (un ejecutable o un modo de consola).
+1. Agrega a tu software un asesor sin ventanas (un ejecutable o un modo de consola).
 2. Escribe el mapa (`capabilities`) y una ficha por cada elemento configurable (`explain`), cada una con un ejemplo que se ejecuta en tus pruebas.
 3. Define un formato de borrador en texto, con `validate` y `build` sobre él.
 4. Escribe `guide`: el método para el agente y las reglas de conversación con tus usuarios.
@@ -278,7 +278,7 @@ Un usuario que ve trabajar a un agente con software C5S-AP puede preguntarle có
 ## 14. Estado
 
 El patrón se está adoptando en la suite Coding5s:
-- en **Ixim Studio** (datos sintéticos), con su puerta de consultas para crear planos;
+- en **Ixim Studio** (datos sintéticos), con su asesor para crear planos;
 - en **K'awex** (cuaderno matemático), con la suya para crear cuadernos de clase;
 - después en **K'inClass** (horarios escolares) y **xlsFlow** (automatización de hojas de cálculo).
 

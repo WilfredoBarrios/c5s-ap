@@ -56,7 +56,29 @@ flowchart LR
 8. **El asesor no tiene memoria:** cada consulta es independiente y determinista. La conversación la recuerda el intérprete; el trabajo vive en el **borrador**.
 9. **El resultado final sale de la interfaz o del ejecutor**, nunca del asesor. El asesor entrega el borrador listo para abrir y una muestra pequeña que lo prueba.
 
-**Una sesión típica:**
+### 1.1 Cómo transcurre una sesión
+
+**La skill solo presenta al asesor.** Le dice al intérprete que el asesor existe, dónde está, que empiece con `hello` y `guide`, y que nunca use nada que el asesor no haya confirmado. Todo lo demás el intérprete lo aprende del asesor durante la sesión.
+
+**Tres capas:**
+
+| Capa | Qué es | Quién la define |
+|---|---|---|
+| El sobre | La forma fija de cada respuesta: `ok`, `data`, `error`, `ask_user`, `user_terms`, `next` | El protocolo (igual en todo software) |
+| El borrador | El documento estructurado donde el intérprete describe lo que quiere crear. El intérprete no da órdenes en texto libre | Cada asesor, que lo enseña con `draft format` y `draft example` |
+| La lengua | Inglés entre intérprete y asesor; el idioma del usuario entre usuario e intérprete | El protocolo |
+
+**Siete momentos:**
+1. **Presentarse** (`hello`): el asesor dice quién es, su versión, la versión del protocolo y su nivel.
+2. **Aprender el método** (`guide`): el asesor le enseña al intérprete los pasos y cómo conversar con el usuario.
+3. **Consultar** (`capabilities`, `search`, `explain`, `can`): el mapa; las palabras del usuario convertidas en términos del asesor; fichas con ejemplos comprobados; «¿se puede?», siempre con alternativa.
+4. **Probar sin consecuencias** (`try`): ensayar una parte sin escribir nada.
+5. **Validar** (`validate`): cada problema vuelve con código, mensaje, sugerencia y lugar (`path`). El intérprete corrige el borrador y vuelve a validar. Así corrige el asesor: señala y sugiere; no cambia nada por su cuenta.
+6. **Detenerse cuando la decisión es del usuario** (`ask_user`): el asesor da las opciones reales y el intérprete se las pregunta al usuario.
+7. **Construir y probar** (`build`, `sample`): el asesor entrega el borrador listo para abrir en la interfaz, una muestra pequeña y su reporte. El intérprete reporta al usuario en su idioma, con los nombres de `user_terms`.
+
+- En cada respuesta, `next` le sugiere al intérprete el siguiente paso: el asesor guía la sesión.
+- Con el nivel Básico solo existen los momentos 1 a 3 (con `capabilities` y `explain`); los momentos 4 a 7 son del nivel Completo.
 
 ```mermaid
 sequenceDiagram
