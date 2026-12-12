@@ -36,6 +36,7 @@ Roles and rules: [section 1 of the specification](spec/c5s-ap-1.0.md#1-roles).
 | [templates/](templates/) | Wrappers to copy: `SKILL.md`, `AGENTS.md`, MCP configuration, an `about` response |
 | [contract-test/](contract-test/) | A generic contract test for any implementation (section 12 of the specification) |
 | [ADOPTERS.md](ADOPTERS.md) | Who implements C5S-AP, and their error prefixes |
+| [Council of advisors](extensions/council-of-advisors.md) · [es](extensions/council-of-advisors.es.md) | Draft 0.1, experimental, not part of 1.0: several specialist advisors with a lead advisor |
 
 ## The protocol at a glance
 **General commands:** `hello`, `about`, `guide`, `capabilities`, `search`, `explain`, `can`, `try`, `validate`, `build`.

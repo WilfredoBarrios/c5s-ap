@@ -1,5 +1,8 @@
 # Changelog
 
+## Council of advisors · draft 0.1 · 2026-12-11
+- Council of advisors, draft 0.1 (experimental, not part of 1.0): `extensions/council-of-advisors.md` (en, es).
+
 ## 1.0 · 2026-12-09
 - First publication of the C5S-AP specification (en, es).
 - Pattern document: *Asking Skills* (en, es).

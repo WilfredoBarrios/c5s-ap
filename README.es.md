@@ -36,6 +36,7 @@ Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles
 | [templates/](templates/) | Envolturas para copiar: `SKILL.md`, `AGENTS.md`, configuración MCP y una respuesta de `about` |
 | [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
 | [ADOPTERS.md](ADOPTERS.md) | Quién implementa C5S-AP y sus prefijos de error |
+| [Consejo de asesores](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) | Borrador 0.1, experimental, no forma parte de la 1.0: varios asesores especialistas con un asesor principal |
 
 ## El protocolo en breve
 **Órdenes generales:** `hello`, `about`, `guide`, `capabilities`, `search`, `explain`, `can`, `try`, `validate`, `build`.
