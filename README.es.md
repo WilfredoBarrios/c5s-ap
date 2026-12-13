@@ -34,6 +34,8 @@ Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles
 | [Skills que preguntan](asking-skills.es.md) · [en](asking-skills.md) | El patrón: roles, los cuatro trabajos de la skill, el contrato de idiomas, cómo se mide |
 | [Especificación C5S-AP 1.0](spec/c5s-ap-1.0.es.md) · [en](spec/c5s-ap-1.0.md) | El protocolo: sobre, órdenes, fichas, errores, códigos de salida, confidencialidad, conformidad |
 | [templates/](templates/) | Envolturas para copiar: `SKILL.md`, `AGENTS.md`, configuración MCP y una respuesta de `about` |
+| [schemas/1.0/](schemas/1.0/) | Los JSON Schema (2020-12) del sobre, los errores, los diagnósticos, las fichas, `ask_user`, `hello`, `can` y los archivos escritos, con ejemplos y `check_schemas.py` |
+| [examples/minimal-advisor/](examples/minimal-advisor/) | Un asesor completo de nivel Básico en unas 180 líneas de Python con la biblioteca estándar, para un conversor de unidades ficticio |
 | [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
 | [ADOPTERS.md](ADOPTERS.md) | Quién implementa C5S-AP y sus prefijos de error |
 | [Consejo de asesores](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) | Borrador 0.1, experimental, no forma parte de la 1.0: varios asesores especialistas con un asesor principal |
@@ -41,27 +43,27 @@ Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles
 ## El protocolo en breve
 **Órdenes generales:** `hello`, `about`, `guide`, `capabilities`, `search`, `explain`, `can`, `try`, `validate`, `build`.
 
-**Todas las respuestas usan el mismo sobre:**
+**Todas las respuestas usan el mismo sobre,** como un solo objeto JSON solo ASCII, y toda orden acepta `--user-lang`:
 ```json
-{"c5s_ap": "1.0", "app": {"name": "…", "version": "…"}, "command": "explain",
- "ok": true, "data": {}, "error": null, "ask_user": null,
- "user_terms": {"lang": "es", "terms": {}}, "next": ["try"], "elapsed_ms": 12}
+{"c5s_ap": "1.0", "app": {"name": "your-app-advisor", "version": "1.0.0"}, "command": "explain",
+ "ok": true, "data": {"cards": []}, "error": null, "ask_user": null, "diagnostics": [],
+ "user_terms": {"lang": "es", "hash": "4be1c0d2", "terms": {}}, "next": ["explain"], "elapsed_ms": 12}
 ```
 
-**Niveles de conformidad:** **Básico** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Completo** (+ `search`, `can`, `try`, `validate`, `build`) → **Completo + MCP**.
+**Niveles de conformidad:** **Básico** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Completo** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Completo + MCP**.
 
 ## Impleméntalo en tu software
-1. Agrega un asesor: un ejecutable o un modo de consola sin ventanas.
+1. Agrega un asesor: un ejecutable o un modo de consola sin ventanas. Empieza con el [asesor mínimo](examples/minimal-advisor/).
 2. Escribe el mapa `capabilities` y una ficha `explain` por cada elemento configurable, cada una con un ejemplo que se ejecuta en tus pruebas.
 3. Define un formato de borrador en texto, con `validate` y `build`.
 4. Escribe `guide`: el método para los agentes y las reglas de conversación con tus usuarios.
-5. Pasa las comprobaciones de contrato y de confidencialidad.
+5. Pasa la [prueba de contrato](contract-test/) (valida contra los [esquemas](schemas/1.0/)) y tus comprobaciones de confidencialidad.
 6. Publica envolturas delgadas a partir de [templates/](templates/) y agrégate a [ADOPTERS.md](ADOPTERS.md).
 
 Detalles en la [sección 15 de la especificación](spec/c5s-ap-1.0.es.md#15-adoptarlo-en-cualquier-software).
 
 ## Estado
-Versión 1.0, primera publicación (diciembre de 2026). Primera implementación: la suite Coding5s (Ixim, K'awex, K'inClass y xlsFlow), en desarrollo. Incluye una prueba de contrato reutilizable ([contract-test/](contract-test/)).
+Versión 1.0 (diciembre de 2026), corregida después de una revisión técnica externa y antes de su publicación archivada. Primera implementación: la suite Coding5s (Ixim, K'awex, K'inClass y xlsFlow), en desarrollo. Incluye los JSON Schema, un asesor mínimo y una prueba de contrato reutilizable.
 
 ## Cómo citar
 Ver [CITATION.cff](CITATION.cff).
@@ -70,6 +72,6 @@ Ver [CITATION.cff](CITATION.cff).
 
 ## Licencia
 - Especificación y documentos: **CC BY 4.0**.
-- Plantillas de [templates/](templates/) y prueba de contrato de [contract-test/](contract-test/): **MIT**, para que las uses en cualquier proyecto.
+- Esquemas de [schemas/](schemas/), plantillas de [templates/](templates/), el asesor mínimo de [examples/](examples/) y la prueba de contrato de [contract-test/](contract-test/): **MIT**, para que los uses en cualquier proyecto.
 
 Creado por **Wilfredo Barrios** · Coding5s, Guatemala · [software.coding5s.com](https://software.coding5s.com)

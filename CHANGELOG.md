@@ -3,7 +3,22 @@
 ## Council of advisors · draft 0.1 · 2026-12-11
 - Council of advisors, draft 0.1 (experimental, not part of 1.0): `extensions/council-of-advisors.md` (en, es).
 
-## 1.0 · 2026-12-09
+## 1.0 · corrected 2026-12-12 (not yet released)
+Version 1.0 incorporates an external technical review, before its archived release. Main changes:
+- Normative language: a Terminology section (RFC 2119 / RFC 8174; DEBE, NO DEBE, DEBERÍA, PUEDE in Spanish), and every example marked as non-normative.
+- The `validate` guarantee: what `validate` accepts, `build` and `sample` build (with a minimal generation rehearsal), and the draft state diagram.
+- `diagnostics` in the envelope for every error and warning; `error` is the first error and carries `exit_code`; `path` is a JSON Pointer.
+- Exit codes by responsibility: 4 is a defect of the advisor, 6 an environment failure with `retryable`, 8 an unclassified defect with `support_id`.
+- Encoding: ASCII-only JSON output, no BOM, validated UTF-8 input (`C5S-ENC-001`), `--input <file>` recommended on Windows.
+- The user's language travels in every call: `--user-lang` (BCP 47, with fallback), `C5S_USER_LANG`, and the `C5S-LANG-001` warning; `user_terms` with `hash`, complete only in `hello`.
+- One rule for commands that write: `--out <folder>`, `--overwrite`, atomic writes and `data.written`.
+- A complete `ask_user` (with `answer`, `multiple`, `allow_other`), rules for `next`, sizes in bytes, p95 times and paging.
+- Versions and extensibility: `c5s_ap_supported`, `draft{}`, `capabilities_hash`, `draft_version` in card examples; clients ignore unknown fields.
+- MCP specified (`inputSchema`, `outputSchema`, `structuredContent`, `isError`, `guide` as a tool, annotations, elicitation).
+- Confidentiality and security: names the user wrote are not secrets, the seeded-draft test, untrusted content, declared limits (`C5S-LIM-*`) and a threat model; the wrapper minimum, with `guide` winning over the wrapper; an annex for evaluations with real agents; known adoptions moved to a non-normative annex.
+- New: JSON Schemas (`schemas/1.0/`, MIT), a minimal Core advisor (`examples/minimal-advisor/`, MIT), the contract test extended to the new rules, and the templates updated.
+
+### 1.0 · first draft · 2026-12-09
 - First publication of the C5S-AP specification (en, es).
 - Pattern document: *Asking Skills* (en, es).
 - Wrapper templates: `SKILL.md`, `AGENTS.md`, MCP configuration, `about` response.
