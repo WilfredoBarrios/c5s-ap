@@ -38,7 +38,7 @@ Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles
 | [examples/minimal-advisor/](examples/minimal-advisor/) | Un asesor completo de nivel Básico en unas 180 líneas de Python con la biblioteca estándar, para un conversor de unidades ficticio |
 | [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
 | [ADOPTERS.md](ADOPTERS.md) | Quién implementa C5S-AP y sus prefijos de error |
-| [Consejo de asesores](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) | Borrador 0.1, experimental, no forma parte de la 1.0: varios asesores especialistas con un asesor principal |
+| [Consejo de asesores](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) · [esquemas y ejemplos](extensions/council/) | Borrador 0.2, experimental, no forma parte de la 1.0: varios asesores especialistas con un asesor líder |
 
 ## El protocolo en breve
 **Órdenes generales:** `hello`, `about`, `guide`, `capabilities`, `search`, `explain`, `can`, `try`, `validate`, `build`.

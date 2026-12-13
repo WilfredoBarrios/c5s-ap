@@ -1,0 +1,6 @@
+{
+  "status": "uncovered",
+  "steps": [],
+  "reason": "No specialist of this application handles 3D printing.",
+  "alternative": "Export the chart as SVG and prepare the print in another program."
+}

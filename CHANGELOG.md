@@ -1,5 +1,16 @@
 # Changelog
 
+## Council of advisors · draft 0.2 · 2026-12-12
+Draft 0.2 (experimental, not part of 1.0) rewrites the Council after an external technical review:
+- Normative language (RFC 2119 / RFC 8174), C5S-AP 1.0 inherited without repeating it, and two profiles: Lead and Specialist (Core plus `validate`, `try` and `build` of its own sections), which fixes the 0.1 conformance contradiction.
+- Advisors are logical units with an opaque `advisor_id`, run only from a local registry installed with the application: no shell, no free arguments; availability in the lead's `hello`.
+- Ownership (`owns`), capabilities and typed ports (`inputs`, `outputs`) are separate in the directory card.
+- Routing in `data.route` (`matched`, `ambiguous`, `uncovered`, with several steps); `next` keeps its 1.0 meaning.
+- A recipe with `recipe_id`, `revision`, section states, ports and a projection per specialist; a typed Storehouse with revisions, shared questions in one batch and `needs_storehouse`.
+- A validation seal (SHA-256 over RFC 8785) that makes dependent sections `stale` by itself; four validation levels, including a trial build.
+- Serial build in a temporary folder, `verified` and `committed`, atomic publication and a report with `fixes_applied`; a reproducible fingerprint; `CNC-` error codes with their exit codes.
+- New: JSON Schemas, examples and `check_examples.py` in `extensions/council/` (MIT).
+
 ## Council of advisors · draft 0.1 · 2026-12-11
 - Council of advisors, draft 0.1 (experimental, not part of 1.0): `extensions/council-of-advisors.md` (en, es).
 

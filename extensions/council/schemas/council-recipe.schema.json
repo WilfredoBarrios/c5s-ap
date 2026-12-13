@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/council-recipe.schema.json",
+  "title": "Council of advisors 0.2 - Council recipe",
+  "description": "The only state of a Council session (section 7). The same shape is used for the projection sent to one specialist.",
+  "type": "object",
+  "required": ["council_recipe", "recipe_id", "revision", "goal", "storehouse", "sections"],
+  "properties": {
+    "council_recipe": {"const": "0.2"},
+    "recipe_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "storehouse": {
+      "type": "object",
+      "propertyNames": {"$ref": "storehouse-entry.schema.json#/$defs/key"},
+      "additionalProperties": {"$ref": "storehouse-entry.schema.json"}
+    },
+    "sections": {
+      "type": "object",
+      "propertyNames": {"$ref": "directory-card.schema.json#/$defs/section_name"},
+      "additionalProperties": {"$ref": "#/$defs/section"}
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": ["advisor_id", "status", "inputs", "content"],
+      "properties": {
+        "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
+        "status": {"enum": ["draft", "validated", "ready", "stale", "failed"]},
+        "seal": {"$ref": "seal.schema.json"},
+        "inputs": {
+          "type": "object",
+          "propertyNames": {"$ref": "directory-card.schema.json#/$defs/port_name"},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["from"],
+            "properties": {"from": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}\\.[a-z][a-z0-9_]{0,31}$"}}
+          }
+        },
+        "content": {"type": "object"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"enum": ["validated", "ready"]}}}, "then": {"required": ["seal"]}}
+      ]
+    }
+  }
+}

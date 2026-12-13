@@ -1,0 +1,76 @@
+{
+  "advisor_id": "plot",
+  "version": "0.2.0",
+  "area": "charts",
+  "keywords": [
+    "plot",
+    "chart",
+    "axis",
+    "graph"
+  ],
+  "owns": [
+    "chart"
+  ],
+  "not_mine": [
+    "ode",
+    "notebook layout"
+  ],
+  "capabilities": [
+    "plot.2d",
+    "plot.scatter"
+  ],
+  "inputs": {
+    "series": {
+      "accepts": [
+        "application/vnd.example.series+json"
+      ]
+    }
+  },
+  "outputs": {
+    "figure": {
+      "type": "image/svg+xml"
+    }
+  },
+  "needs_storehouse": [
+    {
+      "key": "user_lang",
+      "type": "string",
+      "meaning": "language of the user and of labels"
+    }
+  ],
+  "section_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "plot_type",
+      "axes"
+    ],
+    "properties": {
+      "plot_type": {
+        "enum": [
+          "2d",
+          "scatter"
+        ]
+      },
+      "axes": {
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "properties": {
+          "x": {
+            "type": "string"
+          },
+          "y": {
+            "type": "string"
+          }
+        }
+      },
+      "title": {
+        "type": "string"
+      }
+    }
+  },
+  "schema_version": "1"
+}

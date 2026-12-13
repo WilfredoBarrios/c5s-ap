@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/route.schema.json",
+  "title": "Council of advisors 0.2 - route",
+  "description": "data.route of the lead's search (section 6). next keeps its C5S-AP 1.0 meaning.",
+  "type": "object",
+  "required": ["status", "steps", "reason"],
+  "properties": {
+    "status": {"enum": ["matched", "ambiguous", "uncovered"]},
+    "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["advisor_id", "why"],
+        "properties": {
+          "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
+          "why": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "reason": {"type": "string", "minLength": 1},
+    "alternative": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "matched"}}}, "then": {"properties": {"steps": {"minItems": 1}}}},
+    {"if": {"properties": {"status": {"const": "ambiguous"}}}, "then": {"required": ["candidates"], "properties": {"steps": {"maxItems": 0}, "candidates": {"minItems": 2}}}},
+    {"if": {"properties": {"status": {"const": "uncovered"}}}, "then": {"required": ["alternative"], "properties": {"steps": {"maxItems": 0}}}}
+  ],
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["advisor_id", "command"],
+      "properties": {
+        "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
+        "command": {"enum": ["explain", "search", "can", "draft format", "draft example", "try", "validate"]},
+        "topic": {"type": "string", "minLength": 1},
+        "section": {"$ref": "directory-card.schema.json#/$defs/section_name"}
+      }
+    }
+  }
+}

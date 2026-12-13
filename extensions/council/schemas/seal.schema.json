@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/seal.schema.json",
+  "title": "Council of advisors 0.2 - validation seal",
+  "description": "What a specialist returns in data.seal when its section passes validate; the interpreter copies it into the recipe (section 9.3). hash = sha256 of the RFC 8785 canonical form of $defs/seal_input.",
+  "type": "object",
+  "required": ["hash", "advisor_id", "advisor_version", "schema_version", "storehouse", "inputs"],
+  "properties": {
+    "hash": {"$ref": "#/$defs/sha256"},
+    "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
+    "advisor_version": {"type": "string", "minLength": 1},
+    "schema_version": {"type": "string", "minLength": 1},
+    "storehouse": {"$ref": "#/$defs/storehouse_revisions"},
+    "inputs": {"$ref": "#/$defs/input_hashes"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "storehouse_revisions": {
+      "description": "The revision of every Storehouse key the section used.",
+      "type": "object",
+      "propertyNames": {"$ref": "storehouse-entry.schema.json#/$defs/key"},
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    },
+    "input_hashes": {
+      "description": "For every input port, the seal hash of the section it comes from.",
+      "type": "object",
+      "propertyNames": {"$ref": "directory-card.schema.json#/$defs/port_name"},
+      "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "seal_input": {
+      "description": "The object whose canonical form (RFC 8785) is hashed. Exactly these eight members.",
+      "type": "object",
+      "required": ["council_seal", "section", "advisor_id", "advisor_version", "schema_version", "content", "storehouse", "inputs"],
+      "additionalProperties": false,
+      "properties": {
+        "council_seal": {"const": "0.2"},
+        "section": {"$ref": "directory-card.schema.json#/$defs/section_name"},
+        "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
+        "advisor_version": {"type": "string"},
+        "schema_version": {"type": "string"},
+        "content": {"type": "object"},
+        "storehouse": {"$ref": "#/$defs/storehouse_revisions"},
+        "inputs": {"$ref": "#/$defs/input_hashes"}
+      }
+    }
+  }
+}

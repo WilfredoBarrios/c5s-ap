@@ -1,0 +1,72 @@
+{
+  "recipe_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+  "revision": 1,
+  "sections": {},
+  "storehouse_missing": [
+    "user_lang",
+    "precision"
+  ],
+  "questions": [
+    {
+      "id": "user_lang",
+      "question": "Which language should labels and texts use?",
+      "options": [
+        {
+          "id": "es",
+          "label": "Espa\u00f1ol"
+        },
+        {
+          "id": "en",
+          "label": "Ingl\u00e9s"
+        }
+      ],
+      "default": "es",
+      "answer": {
+        "via": "draft",
+        "path": "/storehouse/user_lang"
+      }
+    },
+    {
+      "id": "precision",
+      "question": "How many decimal digits should results show?",
+      "why": "Every specialist that shows numbers uses it.",
+      "options": [
+        {
+          "id": "2",
+          "label": "2 decimales"
+        },
+        {
+          "id": "4",
+          "label": "4 decimales"
+        },
+        {
+          "id": "6",
+          "label": "6 decimales"
+        }
+      ],
+      "default": "4",
+      "answer": {
+        "via": "draft",
+        "path": "/storehouse/precision"
+      }
+    }
+  ],
+  "plan": [
+    {
+      "advisor_id": "symbolic",
+      "command": "explain",
+      "topic": "ode.solve",
+      "section": "ode"
+    },
+    {
+      "advisor_id": "plot",
+      "command": "explain",
+      "topic": "plot.2d",
+      "section": "chart"
+    }
+  ],
+  "summary": [
+    "No section yet.",
+    "Ask the two shared questions together, then follow the plan."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "status": "matched",
+  "steps": [
+    {
+      "advisor_id": "symbolic",
+      "command": "explain",
+      "topic": "ode.solve",
+      "section": "ode"
+    },
+    {
+      "advisor_id": "plot",
+      "command": "explain",
+      "topic": "plot.2d",
+      "section": "chart"
+    }
+  ],
+  "reason": "The request asks to solve an equation and to plot its solution."
+}

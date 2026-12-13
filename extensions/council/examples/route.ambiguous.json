@@ -1,0 +1,15 @@
+{
+  "status": "ambiguous",
+  "steps": [],
+  "candidates": [
+    {
+      "advisor_id": "plot",
+      "why": "A chart of the data."
+    },
+    {
+      "advisor_id": "notebook",
+      "why": "A table of the data inside the notebook."
+    }
+  ],
+  "reason": "'Show the data' can be a chart or a table."
+}

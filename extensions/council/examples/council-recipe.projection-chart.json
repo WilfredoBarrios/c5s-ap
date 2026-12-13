@@ -1,0 +1,71 @@
+{
+  "council_recipe": "0.2",
+  "recipe_id": "550e8400-e29b-41d4-a716-446655440000",
+  "revision": 4,
+  "goal": "Resolver y graficar y' = -2y con y(0) = 1",
+  "storehouse": {
+    "user_lang": {
+      "value": "es",
+      "type": "string",
+      "meaning": "language of the user and of labels",
+      "revision": 2,
+      "from": "user",
+      "asked_by": "lead"
+    }
+  },
+  "sections": {
+    "ode": {
+      "advisor_id": "symbolic",
+      "status": "ready",
+      "seal": {
+        "hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a",
+        "advisor_id": "symbolic",
+        "advisor_version": "0.2.0",
+        "schema_version": "1",
+        "storehouse": {
+          "precision": 1
+        },
+        "inputs": {}
+      },
+      "inputs": {},
+      "content": {
+        "equation": "dy/dx = -2*y",
+        "initial": "y(0) = 1",
+        "range": [
+          0,
+          5
+        ],
+        "points": 51
+      }
+    },
+    "chart": {
+      "advisor_id": "plot",
+      "status": "stale",
+      "seal": {
+        "hash": "sha256:8eff922b818845b777115e80466b80601bb25191185f96a6aec8701a11ac6536",
+        "advisor_id": "plot",
+        "advisor_version": "0.2.0",
+        "schema_version": "1",
+        "storehouse": {
+          "user_lang": 1
+        },
+        "inputs": {
+          "series": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a"
+        }
+      },
+      "inputs": {
+        "series": {
+          "from": "ode.series"
+        }
+      },
+      "content": {
+        "plot_type": "2d",
+        "axes": {
+          "x": "t",
+          "y": "y(t)"
+        },
+        "title": "Decaimiento exponencial"
+      }
+    }
+  }
+}

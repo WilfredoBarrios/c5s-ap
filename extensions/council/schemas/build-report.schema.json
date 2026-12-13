@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/build-report.schema.json",
+  "title": "Council of advisors 0.2 - build report",
+  "description": "data of the lead's build (section 11). written reuses the C5S-AP 1.0 schema.",
+  "type": "object",
+  "required": ["build", "report", "written"],
+  "properties": {
+    "build": {
+      "type": "object",
+      "required": ["status", "recipe_id", "revision", "fingerprint"],
+      "properties": {
+        "status": {"enum": ["verified", "committed"]},
+        "recipe_id": {"type": "string"},
+        "revision": {"type": "integer", "minimum": 1},
+        "fingerprint": {"$ref": "seal.schema.json#/$defs/sha256"}
+      }
+    },
+    "report": {
+      "type": "object",
+      "required": ["order", "sections_built", "fixes_applied", "polish_in_interface"],
+      "properties": {
+        "order": {"type": "array", "items": {"$ref": "directory-card.schema.json#/$defs/section_name"}},
+        "sections_built": {"type": "array", "items": {"$ref": "directory-card.schema.json#/$defs/section_name"}},
+        "fixes_applied": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["section", "path", "before", "after", "reason"],
+            "properties": {
+              "section": {"$ref": "directory-card.schema.json#/$defs/section_name"},
+              "path": {"type": "string", "pattern": "^(/([^~/]|~[01])*)+$"},
+              "before": true,
+              "after": true,
+              "reason": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "polish_in_interface": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "written": {"$ref": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/written.json"}
+  },
+  "allOf": [
+    {"if": {"properties": {"build": {"properties": {"status": {"const": "verified"}}}}}, "then": {"properties": {"written": {"maxItems": 0}}}}
+  ]
+}

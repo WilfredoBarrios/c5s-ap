@@ -1,0 +1,41 @@
+{
+  "c5s_ap": "1.0",
+  "app": {
+    "name": "example-lead",
+    "version": "0.2.0"
+  },
+  "command": "search",
+  "ok": true,
+  "data": {
+    "route": {
+      "status": "matched",
+      "steps": [
+        {
+          "advisor_id": "symbolic",
+          "command": "explain",
+          "topic": "ode.solve",
+          "section": "ode"
+        },
+        {
+          "advisor_id": "plot",
+          "command": "explain",
+          "topic": "plot.2d",
+          "section": "chart"
+        }
+      ],
+      "reason": "The request asks to solve an equation and to plot its solution."
+    }
+  },
+  "error": null,
+  "ask_user": null,
+  "diagnostics": [],
+  "user_terms": {
+    "lang": "es",
+    "hash": "7c2e91d0",
+    "terms": {}
+  },
+  "next": [
+    "explain"
+  ],
+  "elapsed_ms": 21
+}

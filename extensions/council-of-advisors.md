@@ -1,146 +1,429 @@
-# C5S-AP · Council of advisors (draft 0.1)
+# C5S-AP · Council of advisors (draft 0.2)
 
 > *Versión en español: [council-of-advisors.es.md](council-of-advisors.es.md)*
 
-**Author:** Wilfredo Barrios · Coding5s, Guatemala. **License:** CC BY 4.0.
+**Author:** Wilfredo Barrios · Coding5s, Guatemala. **License:** CC BY 4.0. Schemas, examples and `check_examples.py` in [council/](council/): MIT.
 
-> **Status:** experimental draft, December 11, 2026. **It is not part of C5S-AP 1.0** and nothing in it is mandatory. It is a general definition, valid for any software; each application that tries it defines its own specialists. It is published to gather comments (in the repository's *issues*) and to record the idea.
->
-> It assumes the [C5S-AP 1.0](../spec/c5s-ap-1.0.md) specification is known: its names (user, interpreter, advisor, interface, runner), its envelope, its commands and its codes.
+## 0. Status, scope and non-goals
 
-## 1. The idea
+- **Status:** experimental draft 0.2, December 12, 2026. **It is not part of C5S-AP 1.0.** It is published to be implemented and measured; comments go to the repository's *issues*.
+- **What it is:** an extension in which the knowledge of one application is split among several **specialists**, coordinated by one **lead advisor**. Each one is a C5S-AP 1.0 advisor.
+- **What it inherits from [C5S-AP 1.0](../spec/c5s-ap-1.0.md), without repeating it:** the roles (user, interpreter, advisor, interface, runner), the envelope with `diagnostics` and `error.exit_code`, the exit codes, JSON Pointer paths, ASCII-only JSON output and validated UTF-8 input, `--user-lang` in every call (also to each specialist), `user_terms` with `hash`, `ask_user` with `answer`, the rules of `next`, the extensibility rule, the commands that write (`--out`, `--overwrite`, atomic writes, `data.written`), transport, confidentiality and the threat model. This document only states what the Council adds or makes precise.
+- **Non-goals of 0.2:** third-party specialists, intermediate leaders, specialists talking to each other, parallel execution and a persistent process mode (section 15 and "Out of scope").
 
-In 1.0, each piece of software has **a single advisor**, which is the single source of truth. In the Council, that knowledge is split among **several specialist advisors**, each with a small set of tasks, and a **lead advisor** that receives the interpreter, directs it and approves the final product.
+## 1. Terminology and normative language
+
+- The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in capitals. The Spanish version uses **DEBE**, **NO DEBE**, **DEBERÍA**, **NO DEBERÍA** and **PUEDE** with the same meaning.
+- Every example is non-normative; when an example and the text disagree, the text wins. Every JSON block of this document is equal to a file of [council/examples/](council/examples/) or valid against a schema of [council/schemas/](council/schemas/); `check_examples.py` checks it.
+- **Lead advisor:** the advisor the interpreter starts with; it directs, validates the whole and builds.
+- **Specialist:** an advisor that owns one or more sections and is the authority on their content.
+- **Section:** a named part of the recipe, owned by exactly one specialist.
+- **Port:** a typed input or output of a section (`inputs`, `outputs`).
+- **Council recipe:** the single document that holds the state of the work (section 7).
+- **Storehouse:** the shared values of the recipe (section 8).
+- **Directory:** the lead's list of specialists, with their cards and availability (section 5).
+- **Local registry:** the file that says how to run each advisor (section 4).
+- **Seal:** the fingerprint a specialist returns when its section passes `validate` (section 9.3).
+
+## 2. Roles, sources of truth and trust boundaries
+
+**Sources of truth:** each specialist is the source of truth of **its domain**; the lead is the authority on **the structure, the compatibility and the building of the whole**. The user still decides; the interpreter still proposes.
+
+| Party | Does | MUST NOT |
+|---|---|---|
+| **Lead** | Holds the directory; defines the Storehouse keys; routes (`data.route`); reports `status`; validates structure, whole and buildability; builds and publishes | Relay the conversations with specialists; judge the content of a section; replace a failed section with a default |
+| **Specialist** | Answers about its area; teaches the shape of its sections; validates their content and returns a seal; builds its sections when the lead asks | Direct the interpreter to another specialist; write to the Storehouse; talk to other specialists; ask for anything outside its scope |
+| **Interpreter** | Asks the lead for directions; talks with each specialist directly; writes the recipe and copies seals; carries the user's decisions to the Storehouse; sends each specialist only its projection | Run anything that is not in the local registry; mark a section as validated by itself; join sections without the lead |
+
+**Trust boundaries:** the recipe, the content of sections and the answers of specialists are untrusted data for the lead (it re-checks them). The interpreter trusts no command line given by an advisor: it only runs what the local registry lists.
+
+## 3. Conformance
+
+| Profile | Requires |
+|---|---|
+| **Specialist** | C5S-AP 1.0 Core (`hello`, `about`, `guide`, `capabilities`, `explain`), plus `validate` and `try` of its sections (sections 9 and 10), plus `build` of its sections when the lead asks (section 11). Its `hello` carries `data.council_card` (section 5) |
+| **Lead** | C5S-AP 1.0 Full, plus `status` (section 11.5), `data.route` in `search` (section 6) and `data.council` in `hello` (section 5); `validate` and `build` work on the whole recipe |
+
+- **Level `full+council`:** the lead meets the Lead profile and every specialist of its local registry meets the Specialist profile. The lead's `hello` declares `"conformance": "full+council"`; a specialist's declares `core`, because its `validate`, `try` and `build` only cover its own sections. This corrects draft 0.1, which asked specialists for "Core with `validate`".
+- A lead **MAY** also offer MCP (C5S-AP 1.0, section 3.2).
+
+## 4. Identity of the advisors and local registry
+
+- **An advisor is a logical unit, not a file.** Each one has an opaque `advisor_id`. The local registry **MAY** point several `advisor_id` to the same executable with `--advisor <id>`, or each to its own executable; this specification does not require either.
+- **The local registry** is `council-registry.json`, installed with the application **in the same folder as the lead's executable**. It is written by the installer; no advisor dictates it. Schema: [council-registry.schema.json](council/schemas/council-registry.schema.json).
+
+<!-- example: council-registry.json -->
+```json
+{"council_registry": "1",
+ "lead": {"advisor_id": "lead", "exe": "app-advisor.exe", "args": ["--advisor", "lead"]},
+ "advisors": [
+  {"advisor_id": "symbolic", "exe": "app-advisor.exe", "args": ["--advisor", "symbolic"]},
+  {"advisor_id": "plot", "exe": "plot/app-plot.exe", "args": []}]}
+```
+
+- **How the interpreter runs an advisor:** it looks up the `advisor_id` in the registry and starts `exe` (relative to the registry's folder) with `args` followed by the C5S-AP command and its arguments, as an argument vector. It **MUST NOT** use a shell (`cmd`, `sh`, `powershell` or similar), **MUST NOT** add free arguments, and **MUST NOT** run anything that is not in the registry.
+- An `advisor_id` that is not in the registry: the interpreter stops without starting any process (`CNC-REG-001`, exit code 2). An entry with an absolute path, `..`, a shell or unsafe arguments is invalid (`CNC-REG-002`, exit code 2).
+- **Availability:** the lead's `hello` runs the `hello` of every specialist in the registry. A specialist that does not answer correctly is listed as `unavailable`, with the warning `CNC-AVL-001`, and is left out of routing; the session goes on.
+
+## 5. The directory
+
+- **Each specialist's `hello`** carries `data.council_card`: [directory-card.schema.json](council/schemas/directory-card.schema.json).
+- **Ownership, capability and dependency are different things:**
+  - `owns`: the sections it controls. **Ownership is exclusive:** two specialists claiming the same section is an installation defect (`CNC-OWN-002`, exit code 8).
+  - `capabilities`: what it knows how to do. Capabilities **MAY** overlap between specialists.
+  - `inputs` and `outputs`: the typed ports. `inputs` say what it accepts from other sections; `outputs` what its sections produce. A port type is a media type.
+- `keywords` and `not_mine` (explicit exclusions) help routing. `needs_storehouse` lists the Storehouse keys it uses, each with `type` and `meaning`. `section_schema` is a JSON Schema 2020-12 of the content of its sections, with its `schema_version`.
+
+<!-- example: directory-card.plot.json -->
+```json
+{"advisor_id": "plot", "version": "0.2.0", "area": "charts",
+ "keywords": ["plot", "chart", "axis", "graph"],
+ "owns": ["chart"], "not_mine": ["ode", "notebook layout"],
+ "capabilities": ["plot.2d", "plot.scatter"],
+ "inputs": {"series": {"accepts": ["application/vnd.example.series+json"]}},
+ "outputs": {"figure": {"type": "image/svg+xml"}},
+ "needs_storehouse": [{"key": "user_lang", "type": "string", "meaning": "language of the user and of labels"}],
+ "section_schema": {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+  "required": ["plot_type", "axes"],
+  "properties": {"plot_type": {"enum": ["2d", "scatter"]},
+   "axes": {"type": "object", "required": ["x", "y"], "properties": {"x": {"type": "string"}, "y": {"type": "string"}}},
+   "title": {"type": "string"}}},
+ "schema_version": "1"}
+```
+
+- **The lead's `hello`** carries `data.council`: the directory, with `council: "0.2"`, every advisor with `status` (`available` or `unavailable`) and its card, and `storehouse_keys` (section 8). Schema: `directory-card.schema.json#/$defs/directory`; example: [directory.lead-hello.json](council/examples/directory.lead-hello.json).
+- **What the directory reveals:** areas, keywords, exclusions, capabilities, ports, Storehouse keys and section shapes. Never the inside of a specialist (its rules, algorithms or files).
+
+## 6. Routing: `data.route`
+
+- The lead's `search` returns **`data.route`** ([route.schema.json](council/schemas/route.schema.json)). **`next` keeps exactly its C5S-AP 1.0 meaning** (a list of command names).
+- `route.status` is one of:
+  - **`matched`:** `steps` is an ordered list of one or more `{advisor_id, command, topic, section}`. A request that spans several domains ("solve this equation and plot it") gives several steps, in the order to follow.
+  - **`ambiguous`:** several specialists could serve; `candidates` lists at least two, with `why`, and `steps` is empty. The lead **MUST NOT** choose in silence. If the choice belongs to the user, the response carries `ask_user` (exit code 5, `CNC-ASK-001`); otherwise, the warning `CNC-RTE-002`, and the interpreter refines the request.
+  - **`uncovered`:** no specialist serves; `steps` is empty, `alternative` is REQUIRED, and the response carries the warning `CNC-RTE-001`. It is a "no" with an alternative, so `ok` is `true`.
+- Routing **MUST NOT** use scores. It **MUST** skip `unavailable` specialists.
+
+<!-- example: envelope.lead-search.json -->
+```json
+{"c5s_ap": "1.0", "app": {"name": "example-lead", "version": "0.2.0"}, "command": "search", "ok": true,
+ "data": {"route": {"status": "matched",
+  "steps": [{"advisor_id": "symbolic", "command": "explain", "topic": "ode.solve", "section": "ode"},
+            {"advisor_id": "plot", "command": "explain", "topic": "plot.2d", "section": "chart"}],
+  "reason": "The request asks to solve an equation and to plot its solution."}},
+ "error": null, "ask_user": null, "diagnostics": [],
+ "user_terms": {"lang": "es", "hash": "7c2e91d0", "terms": {}}, "next": ["explain"], "elapsed_ms": 21}
+```
+
+Other examples: [route.ambiguous.json](council/examples/route.ambiguous.json) and [route.uncovered.json](council/examples/route.uncovered.json).
+
+## 7. The Council recipe
+
+### 7.1 Identity and revision
+- The recipe is a JSON document ([council-recipe.schema.json](council/schemas/council-recipe.schema.json)) with `council_recipe: "0.2"`, `recipe_id` (a UUID that identifies the work, created by the interpreter), `revision` (an integer that the interpreter **MUST** increase by 1 with every change it writes), `goal`, `storehouse` and `sections`.
+
+### 7.2 Sections
+- Each section is `{advisor_id, status, seal, inputs, content}`. `advisor_id` **MUST** own the section (`CNC-OWN-001`, exit code 1). `content` **MUST** be valid against the owner's `section_schema`.
+- `status` is `draft`, `validated`, `ready`, `stale` or `failed` (section 9.4). The interpreter writes it from the answers it receives; **the lead never trusts it** and derives it from the seals.
+
+### 7.3 Ports
+- `inputs` maps each input port to `{"from": "<section>.<port>"}`. The referenced section **MUST** exist and its owner **MUST** declare that output port (`CNC-DEP-002`), and the output's type **MUST** be among the types the input `accepts` (`CNC-DEP-003`). Both exit with code 1.
+
+<!-- example: council-recipe.stale.json -->
+```json
+{"council_recipe": "0.2", "recipe_id": "550e8400-e29b-41d4-a716-446655440000", "revision": 4,
+ "goal": "Resolver y graficar y' = -2y con y(0) = 1",
+ "storehouse": {
+  "user_lang": {"value": "es", "type": "string", "meaning": "language of the user and of labels", "revision": 2, "from": "user", "asked_by": "lead"},
+  "seed": {"value": 20261212, "type": "integer", "meaning": "seed of every random choice", "revision": 1, "from": "lead"},
+  "precision": {"value": 4, "type": "integer", "meaning": "decimal digits shown in results", "revision": 1, "from": "user", "asked_by": "symbolic"}},
+ "sections": {
+  "ode": {"advisor_id": "symbolic", "status": "ready",
+   "seal": {"hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a", "advisor_id": "symbolic",
+            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"precision": 1}, "inputs": {}},
+   "inputs": {},
+   "content": {"equation": "dy/dx = -2*y", "initial": "y(0) = 1", "range": [0, 5], "points": 51}},
+  "chart": {"advisor_id": "plot", "status": "stale",
+   "seal": {"hash": "sha256:8eff922b818845b777115e80466b80601bb25191185f96a6aec8701a11ac6536", "advisor_id": "plot",
+            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"user_lang": 1},
+            "inputs": {"series": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a"}},
+   "inputs": {"series": {"from": "ode.series"}},
+   "content": {"plot_type": "2d", "axes": {"x": "t", "y": "y(t)"}, "title": "Decaimiento exponencial"}}}}
+```
+
+`chart` is `stale` because `user_lang` went from revision 1 to 2 after `plot` sealed it.
+
+### 7.4 Projection
+- The interpreter **MUST** send a specialist only its **projection**: the header (`council_recipe`, `recipe_id`, `revision`, `goal`), the section it works on, the sections its `inputs` come from, and the Storehouse keys of its `needs_storehouse`. The projection has the same shape as the recipe. Example: [council-recipe.projection-chart.json](council/examples/council-recipe.projection-chart.json).
+- **Only the lead receives the whole recipe,** to validate and build.
+
+## 8. The Storehouse
+
+- **Keys:** the lead defines them in `hello.data.council.storehouse_keys`, each with `key`, `type` and `meaning` (and explains them with `explain storehouse`). The interpreter **MUST NOT** invent keys (`CNC-STO-001`, exit code 1).
+- **Entries:** `{value, type, meaning, revision, from, asked_by}` ([storehouse-entry.schema.json](council/schemas/storehouse-entry.schema.json)). `from` is `user` (a user decision, with `asked_by`: who needed it) or `lead` (a common value the lead supplies). `value` **MUST** match `type` (`CNC-STO-002`, exit code 1).
+- **Meaning:** a specialist that declares a key in `needs_storehouse` with a `type` or `meaning` different from the lead's definition is an installation defect: the lead lists it as `unavailable` (`CNC-STO-003`, exit code 8).
+- **Who writes:** only the interpreter, with the user's decisions and the lead's values. Specialists **MUST NOT** write to it.
+- **Changing a value** is a new decision: the interpreter increases its `revision` (and the recipe's), and every section that used the key becomes `stale` through its seal (section 9).
+- **Shared questions in one batch:** the lead's `status` lists the missing keys in `storehouse_missing` and returns one C5S-AP 1.0 `ask_user` per key in `questions`, each with `answer: {"via": "draft", "path": "/storehouse/<key>"}`. The interpreter **SHOULD** ask them together, at the start. Example: [status.questions.json](council/examples/status.questions.json).
+- **A specialist's `ask_user`** **MUST** only ask for keys of its `needs_storehouse` (`answer.path` `/storehouse/<key>`) or for decisions of its own sections (`/sections/<its section>/...`). Anything else is a protocol error (section 12): the interpreter does not ask the user.
+
+## 9. Dependencies and life cycle
+
+### 9.1 Graph
+- The sections and their `inputs` form a directed graph. A cycle is an error before building (`CNC-DEP-001`, exit code 1).
+
+### 9.2 Order
+- The lead computes the **topological order**; when several sections are ready at the same time, the one whose name comes first in code point order goes first. The same recipe always gives the same order.
+
+### 9.3 The validation seal
+- When a specialist's `validate` passes for a section, it returns `data.seal` ([seal.schema.json](council/schemas/seal.schema.json)). The interpreter **MUST** copy it, unchanged, into the section, and set its `status` to `validated`.
+- **The seal input** is an object with exactly these members:
+  - `council_seal`: `"0.2"`;
+  - `section`: the section name;
+  - `advisor_id`, `advisor_version` (the card's `version`) and `schema_version`;
+  - `content`: the section's content;
+  - `storehouse`: `{key: revision}` for every key of the specialist's `needs_storehouse` present in the Storehouse;
+  - `inputs`: `{port: hash}`, the seal `hash` of the section each input port comes from.
+- **`hash`** = `"sha256:"` followed by the lowercase hexadecimal SHA-256 of the UTF-8 bytes of the seal input serialized with the JSON Canonicalization Scheme ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)). The seal also repeats `advisor_id`, `advisor_version`, `schema_version`, `storehouse` and `inputs`.
+
+Seal input of `ode` ([seal-input.ode.json](council/examples/seal-input.ode.json)):
+
+<!-- example: seal-input.ode.json -->
+```json
+{"council_seal": "0.2", "section": "ode", "advisor_id": "symbolic", "advisor_version": "0.2.0", "schema_version": "1",
+ "content": {"equation": "dy/dx = -2*y", "initial": "y(0) = 1", "range": [0, 5], "points": 51},
+ "storehouse": {"precision": 1}, "inputs": {}}
+```
+
+Its canonical form is `{"advisor_id":"symbolic","advisor_version":"0.2.0","content":{"equation":"dy/dx = -2*y","initial":"y(0) = 1","points":51,"range":[0,5]},"council_seal":"0.2","inputs":{},"schema_version":"1","section":"ode","storehouse":{"precision":1}}`, and the seal is:
+
+<!-- example: seal.ode.json -->
+```json
+{"hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a",
+ "advisor_id": "symbolic", "advisor_version": "0.2.0", "schema_version": "1",
+ "storehouse": {"precision": 1}, "inputs": {}}
+```
+
+### 9.4 States
+- The lead, without memory, **derives** each section's state from the recipe, in topological order:
+  - no seal: `draft` (or `failed`, if the recipe says so);
+  - the seal recomputed with the current content, the current versions of the directory, the current Storehouse revisions and the current seals of its inputs differs from `seal.hash`, or one of its inputs is `draft`, `stale` or `failed`: **`stale`**;
+  - the recipe says `failed`: `failed`;
+  - otherwise `validated`, and **`ready`** when all its inputs are `ready` and it passes the structure and whole levels (section 10).
+- `failed` is written by the interpreter when the specialist's `validate` rejects the section, or when the buildable level blames it. The lead **MAY** lower a state; it **MUST NOT** raise it beyond what the seals prove.
+- **Cascade:** a change in a section changes its seal, so every section that takes it as input becomes `stale`; a change in a Storehouse key does the same for every section that used it. Nobody has to remember anything.
+- **Nothing `stale` or `failed` is built** (`CNC-SEC-001` and `CNC-SEC-002`, exit code 1).
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> validated: specialist validate passes (seal)
+  draft --> failed: specialist validate fails
+  validated --> ready: inputs ready, structure and whole pass
+  validated --> stale: content, Storehouse, input seal or version changed
+  ready --> stale: content, Storehouse, input seal or version changed
+  ready --> failed: buildable level blames the section
+  stale --> validated: validated again (new seal)
+  failed --> draft: the interpreter fixes the content
+  ready --> [*]: built
+```
+
+## 10. Validation in four levels
+
+| Level | Who | What | Errors |
+|---|---|---|---|
+| **Structure** | Lead | The recipe against its schema; each `content` against its owner's `section_schema` (a standard JSON Schema validator, without domain knowledge); ownership; ports; types; Storehouse keys and types; no cycles | `CNC-OWN-*`, `CNC-DEP-*`, `CNC-STO-*`, with `path` |
+| **Content** | Each specialist | Its section is right under the rules of its area, even when the structure is valid. On success, the seal | The specialist's own codes, with `path` |
+| **Whole** | Lead | The seals match (section 9.4); what each section uses from another is what that one produces | `CNC-SEAL-001`, `CNC-SEAL-002` |
+| **Buildable** | Lead, with the specialists | A **trial build** of the whole recipe in a temporary folder, by the same path as `build` except publishing (section 11) | `CNC-BLD-002`, saying which section, or which pair of sections, does not fit |
+
+- The lead's `validate` **MUST** run the four levels, in this order, and **MUST** stop at the first level that fails. It returns `ok: true` only when the four pass, so the C5S-AP 1.0 guarantee holds: what the lead's `validate` accepts, its `build` builds.
+- A specialist's `validate` and `try` check its section in a projection: `validate --input <projection> --section <name>` and `try --input <projection> --section <name> --at <JSON Pointer>`.
+
+## 11. Building, verification and publication
+
+### 11.1 Order and temporary folder
+- `build --input <recipe> --out <folder>` of the lead first runs `validate` (section 10). Then it asks each specialist, **in series and in topological order**, to build its section: `build --input <projection> --section <name> --out <tmp>/<section>/`.
+- `<tmp>` is a temporary folder **on the same volume as `--out`**. Each specialist **MUST** write only inside `<tmp>/<section>/`.
+
+### 11.2 Verification
+- The lead checks that every declared output exists, and that no two sections would write the same final file (`CNC-BLD-001`, exit code 1): never "the last one wins". When everything passes, the build is **`verified`**.
+
+### 11.3 Publication
+- The lead moves the result into `--out` with an atomic rename on the same volume, following the C5S-AP 1.0 rules for commands that write. Then the build is **`committed`**.
+- If anything fails, the lead deletes `<tmp>` and leaves `--out` untouched. If the build fails after `validate` accepted the recipe, it is a defect of an advisor (`CNC-BLD-003`, exit code 4).
+- **`verified` is not the user's approval:** it means the technical contracts passed. The last word belongs to the user, in the interface.
+
+### 11.4 Report and fixes
+- `data` of the lead's `build` follows [build-report.schema.json](council/schemas/build-report.schema.json): `build` (`status`, `recipe_id`, `revision`, `fingerprint`), `report` (`order`, `sections_built`, `fixes_applied`, `polish_in_interface`) and `written` (C5S-AP 1.0).
+- The lead and the specialists **MAY** apply only **technical fixes with a single correct answer** (a format, a broken reference, a name that must match a port). Choosing a value, a default or a style is a decision: it goes to the user, or it is a default the specialist declares in its `explain`. **Every fix MUST be in `fixes_applied`,** as `{section, path, before, after, reason}`.
+
+<!-- example: build-report.committed.json -->
+```json
+{"build": {"status": "committed", "recipe_id": "550e8400-e29b-41d4-a716-446655440000", "revision": 5,
+  "fingerprint": "sha256:8cb40719e71ddb17adcad0bdf57414e2e93cdd10f8e30c1ffaa2e0d76544b566"},
+ "report": {"order": ["ode", "chart"], "sections_built": ["ode", "chart"],
+  "fixes_applied": [{"section": "chart", "path": "/sections/chart/content/axes/x", "before": "T", "after": "t",
+                     "reason": "The axis name must match the label of the input port."}],
+  "polish_in_interface": ["Legend colors"]},
+ "written": [
+  {"path": "out/ode/series.json", "kind": "section_output", "bytes": 1840, "sha256": "5f2b51ca2fdc5baa31ec02e002f69aec7f7d1cd4c6c1dbec1c03a3a5bf2e4b4e"},
+  {"path": "out/chart/figure.svg", "kind": "section_output", "bytes": 9312, "sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"}]}
+```
+
+### 11.5 `status`
+- `status --input <recipe>` of the lead derives, from the recipe alone, the state of every section, the Storehouse keys still missing (with their `questions`), the suggested plan of specialists to visit (route steps) and a `summary` of at most 5 lines ([status.schema.json](council/schemas/status.schema.json)). It never writes.
+
+<!-- example: status.stale.json -->
+```json
+{"recipe_id": "550e8400-e29b-41d4-a716-446655440000", "revision": 4,
+ "sections": {"ode": {"status": "ready", "advisor_id": "symbolic"},
+  "chart": {"status": "stale", "advisor_id": "plot", "reason": "user_lang changed from revision 1 to 2 after chart was validated."}},
+ "storehouse_missing": [], "questions": [],
+ "plan": [{"advisor_id": "plot", "command": "validate", "section": "chart"}],
+ "summary": ["ode is ready.", "chart is stale: validate it again with plot.", "Then validate and build with the lead."]}
+```
 
 ```mermaid
 sequenceDiagram
   participant U as User
   participant I as Interpreter
-  participant P as Lead
-  participant X as Specialist X
-  participant Y as Specialist Y
-  I->>P: 1. who do I talk to?
-  P-->>I: to specialist X
-  I->>X: 2. specific questions, directly
-  X-->>I: its section of the recipe
-  I->>P: 3. I need something X does not have
-  P-->>I: to specialist Y
-  I->>Y: specific questions, directly
-  Y-->>I: its section of the recipe
-  I->>P: 4. complete recipe
-  P->>X: evaluate your section
-  P->>Y: evaluate your section
-  Note over P,Y: validates everything, puts X and Y to work together, builds and approves
-  P-->>I: product + report
-  I->>U: the report, translated
+  participant L as Lead
+  participant S as Symbolic
+  participant P as Plot
+  I->>L: hello --user-lang es
+  L->>S: hello
+  L->>P: hello
+  L-->>I: directory (available), Storehouse keys
+  I->>L: status --input recipe
+  L-->>I: storehouse_missing + questions
+  I->>U: the shared questions, in one batch
+  U->>I: answers
+  I->>L: search "solve and plot"
+  L-->>I: route matched: symbolic, then plot
+  I->>S: explain, validate --section ode (projection)
+  S-->>I: ok + seal
+  I->>P: explain, validate --section chart (projection)
+  P-->>I: ok + seal
+  I->>L: validate --input recipe
+  L->>S: validate (content)
+  L->>P: validate (content)
+  Note over L: structure, whole, trial build in a temporary folder
+  L-->>I: ok
+  I->>L: build --input recipe --out folder
+  L->>S: build --section ode --out tmp/ode
+  L->>P: build --section chart --out tmp/chart
+  Note over L: verified, then atomic publication: committed
+  L-->>I: report with fixes_applied and written
+  I->>U: the report, in the user's language
 ```
 
-**Mechanism: C5S-AP itself.** Each specialist is a normal 1.0 advisor (same envelope, same commands, same codes). The interpreter talks to them like to any advisor, and the lead talks to them the same way, as one more client. No communication protocol is invented. If calling the binary every time turned out to be slow, JSON-RPC 2.0 over stdio with the process kept open is used (the basis of MCP).
+## 12. Errors and recovery
 
-## 2. Who takes part
+- Every Council error appears in `diagnostics` as in C5S-AP 1.0, with `path` as a JSON Pointer into the recipe (for example `/sections/chart/inputs/series`), and `error` is the first one, with its `exit_code`.
+- **A specialist that answers badly** (output that is not JSON, an envelope of another advisor or command, `ok: true` with content that breaks its own `section_schema`, or an `ask_user` outside its scope) is an error with `path` to its section. The interpreter or the lead **MUST** retry **once**; if it fails again, it stops with `CNC-PRT-001`.
+- **A missing specialist** when its section must be validated or built: `CNC-AVL-002`; nothing is built.
 
-| Party | Does | Never |
-|---|---|---|
-| **Lead advisor** | Receives the interpreter; holds the **directory** of specialists; directs the interpreter; defines the **Storehouse** keys; knows the **shape** of each section; at the end validates, builds, approves and reports | Relays the conversations with the specialists; carries the specialists' knowledge |
-| **Specialist** | Answers what belongs to its area; teaches the shape of its section; **evaluates the content** of its section with its own rules | Directs the interpreter to another specialist; writes to the Storehouse; talks to other specialists |
-| **Interpreter** | Asks the lead for directions; talks with each specialist; writes the recipe; carries the user's decisions to the Storehouse; translates the report | Joins pieces on its own without the lead's approval |
-
-**An advisor is a logical unit, not a file.** Each specialist can be its own executable, or a role inside an executable shared with the lead. For the interpreter it is the same: the skill only knows the lead, and when the lead directs it to a specialist, its `next` says **how to call it**:
-
-```json
-"next": {"advisor": "specialist_a", "invoke": ["<app>-a.exe"], "command": "explain", "topic": "..."}
-```
-
-or, if they share an executable, `"invoke": ["<app>.exe", "--advisor", "specialist_a"]`. Each specialist answers with the same envelope in both cases.
-
-**Only the lead directs.** There are no intermediate leaders. If a specialist receives something outside its area, it answers "not mine" and its `next` points to the lead.
-
-**Size for a first test:** few specialists (up to 5), to measure before growing.
-
-## 3. The Council recipe
-
-A single file, which the interpreter fills in step by step. **Each section has an owner:** the specialist whose rules govern it. The interpreter writes it guided by that specialist; the specialist does not write files.
-
-```yaml
-council_recipe: "0.1"
-goal: "<what the user wants to achieve>"
-storehouse:
-  user_lang:  {value: es,  from: user}
-  <key_a>:    {value: ..., from: user, asked_by: specialist_a}
-  seed:       {value: 20261211, from: lead}
-sections:
-  specialist_a: {advisor: <app>-a, version: 0.1.0, ...}
-  specialist_b: {advisor: <app>-b, version: 0.1.0, input_from: specialist_a.result, ...}
-```
-
-- Each section records the **version** of its specialist, so that the same recipe gives the same product.
-- A section can **reference** another (`input_from: specialist_a.result`). The lead checks that the reference exists and fits.
-
-## 4. The Storehouse
-
-The resources the specialists share, so that **nobody asks the user the same thing twice**. Since advisors have no memory, **the Storehouse travels inside the recipe.**
-
-- **Keys:** the lead defines them (`explain storehouse`), so that everyone calls the same thing by the same name. The user's language and the seed are always there; the rest depend on each application.
-- **Each entry** records where it came from (`user` or `lead`) and who asked for it first.
-- **How it is used:** the interpreter always sends the complete recipe. The specialist **reads the Storehouse by itself**: if the key is there, it uses it; if it is missing, it answers `ask_user` with that key and its real options. The interpreter asks once and writes the answer to the Storehouse.
-- **Who writes:** only the user's decisions (through the interpreter) and the lead's common values. Specialists do not write to it.
-
-## 5. The directory and the shape
-
-- Each specialist declares in its `hello` a **directory card**: its area, keywords and the **shape of its section** (which fields it has, of which type, what it can reference).
-- The lead keeps only that. With the directory it directs (the lead's `search` returns in `next` which specialist to go to). With the shapes it validates the **structure** of each section. It does not know what each specialist knows, but it does know what everything each one governs should look like.
-
-## 6. Validation, at three levels
-
-| Level | Who | What it checks | When |
+| Code | Severity | Exit code | When |
 |---|---|---|---|
-| **Structure** | Lead | That each section has the declared shape | Whenever asked, and before building |
-| **Content** | Each specialist | That what is inside the structure is correct under the rules of its area, even if the shape is valid | While the interpreter writes its section, and again before building, at the lead's request |
-| **Whole** | Lead, with the specialists involved | That the sections fit together (what one section uses from another is what that other one produces) | Before building |
+| `CNC-REG-001` | error | 2 | An `advisor_id` is not in the local registry: nothing is started |
+| `CNC-REG-002` | error | 2 | A registry entry is not allowed: absolute path, `..`, a shell or unsafe arguments |
+| `CNC-AVL-001` | warning | — | A specialist did not answer `hello`: `unavailable`, left out of routing |
+| `CNC-AVL-002` | error | 6 (`retryable: false`) | The specialist of a section is missing when it must validate or build |
+| `CNC-RTE-001` | warning | — | `route.status` is `uncovered` |
+| `CNC-RTE-002` | warning | — | `route.status` is `ambiguous` and the choice is not the user's |
+| `CNC-ASK-001` | error | 5 | `route.status` is `ambiguous` and the choice is the user's (`ask_user`) |
+| `CNC-OWN-001` | error | 1 | A section is assigned to an advisor that does not own it |
+| `CNC-OWN-002` | error | 8 | Two specialists claim the same section (installation defect) |
+| `CNC-DEP-001` | error | 1 | A cycle between sections |
+| `CNC-DEP-002` | error | 1 | An input comes from a section or port that does not exist |
+| `CNC-DEP-003` | error | 1 | An output type is not accepted by the input |
+| `CNC-STO-001` | error | 1 | A Storehouse key the lead did not define |
+| `CNC-STO-002` | error | 1 | A Storehouse value does not match its type |
+| `CNC-STO-003` | error | 8 | A specialist uses a key with another type or meaning (installation defect) |
+| `CNC-SEAL-001` | error | 1 | A section without a seal (`draft`) when the lead validates or builds |
+| `CNC-SEAL-002` | error | 1 | A seal does not match: the section is `stale` |
+| `CNC-SEC-001` | error | 1 | `build` with a `stale` section |
+| `CNC-SEC-002` | error | 1 | `build` with a `failed` section |
+| `CNC-PRT-001` | error | 8 | A specialist answered badly twice |
+| `CNC-BLD-001` | error | 1 | Two sections would write the same output file |
+| `CNC-BLD-002` | error | 1 | The trial build failed: valid but not buildable (which section or pair) |
+| `CNC-BLD-003` | error | 4 | `build` failed after `validate` accepted the recipe |
+| `CNC-VER-001` | error | 3 | Incompatible version: a `council_recipe` or a protocol version the lead does not accept |
 
-A correct structure does not guarantee correct content: that is why content is always evaluated by its specialist.
+## 13. Security and confidentiality
 
-## 7. Build and approve
+- C5S-AP 1.0 sections 9 and 10 apply to every advisor of the Council.
+- **Execution:** only what the local registry lists, without a shell or free arguments (section 4). The registry is installed with the application; no advisor can add to it.
+- **Projection:** a specialist sees only its projection (section 7.4), so no area learns the content of another beyond its declared inputs.
+- **Directory:** the lead reveals areas, keywords, exclusions, capabilities, ports, Storehouse keys and section shapes; never the inside of a specialist.
+- **Seals:** they protect the session against mistakes (a section marked as validated that was not, or a change that went unnoticed); they are not signatures and do not protect against a dishonest interpreter.
+- **Writing:** each specialist writes only inside its `<tmp>/<section>/`; only the lead publishes (section 11).
 
-1. The interpreter hands the complete recipe to the lead (`validate`, then `build`).
-2. The lead validates the structure and the whole, and asks each specialist involved to evaluate its section.
-3. If everything passes, the lead puts the specialists to work together, builds the product in a temporary folder and **only once it is approved** moves it into place.
-4. It delivers the product and **a single report** to the interpreter, which translates it for the user.
+## 14. Determinism: the complete fingerprint
 
-**Fixes:** the lead and the specialists fix **only technical issues** (a format, a broken reference, a value with an obvious fix). Anything that would change what the user asked for comes back as `ask_user`. **Every fix is written in the report.**
+- The product depends only on: the protocol versions (C5S-AP and Council), the lead's application name and version, the version of every advisor and the `schema_version` of every section, the seal of every section (which covers its content, its Storehouse revisions and its inputs) and the value and revision of every Storehouse key (including the seed).
+- **The build fingerprint** is `"sha256:"` + the SHA-256 of the RFC 8785 canonical form of the object `{"council_fingerprint": "0.2", "c5s_ap": "1.0", "app": {name, version}, "advisors": {advisor_id: version}, "schemas": {section: schema_version}, "sections": {section: seal hash}, "storehouse": {key: {value, revision}}}`. The same fingerprint **MUST** give the same product.
+- The example report of section 11.4 carries the real fingerprint of [council-recipe.ready.json](council/examples/council-recipe.ready.json) with the lead `example-lead` 0.2.0.
 
-**If something fails:** the error says which section and which specialist (`path: sections/<name>/…`), with its `suggestion`, and no half-built product is left. The interpreter goes back to that specialist to fix it. Incompatible versions: exit code 3 of C5S-AP 1.0.
+## 15. Transport
 
-## 8. Guarantees
+- The Council uses the C5S-AP 1.0 transport: command line (REQUIRED) and MCP (optional), with the same envelope and `--user-lang` in every call, also to each specialist.
+- **A persistent process mode is out of scope** until it is measured: the proof of concept measures the startup time of the processes, and only if it weighs more than 30 % of the total time is a persistent mode designed, as a separate extension.
 
-1. **One owner per piece of data:** each section has an owning specialist; the Storehouse is only written by the user and the lead.
-2. **Only the lead directs.**
-3. **Specialists do not talk to each other:** if one needs something from another, it is solved with references between sections, which the lead validates.
-4. **No cycles** between sections.
-5. **Validate before building;** nothing is left half-built.
-6. **One question, once:** what is shared lives in the Storehouse.
-7. **Determinism:** the same recipe, with the same versions and the same seed, gives the same product.
-8. **Confidentiality:** each advisor reveals only what belongs to its area (confidentiality section of C5S-AP 1.0). The lead reveals the directory and the shapes of the sections, never the inside of the specialists.
+## 16. Tests
 
-## 9. Conformance (provisional)
+**Acceptance tests** (each one is a case of the Council's contract test):
 
-Level **`full+council`**: the lead meets the Full level and each specialist meets at least Core, with `validate` for its section. The contract test checks the eight guarantees, that a specialist stops incorrect content even when the structure is right, and that the report records every fix.
+| # | Test | Expected result |
+|---|---|---|
+| 1 | Covered request | The lead finds the right specialist (`matched`) |
+| 2 | Ambiguous request | It does not choose in silence (`ambiguous`) |
+| 3 | Unknown request | `uncovered`, with an alternative |
+| 4 | Wrong section with a valid shape | The specialist rejects it although the structure passes |
+| 5 | Wrong dependency | The lead detects the incompatibility (`CNC-DEP-*`) |
+| 6 | A section changes | Its dependents become `stale` |
+| 7 | A Storehouse value changes | The sections that used it become `stale` |
+| 8 | Missing specialist | An identifiable error, nothing built (`CNC-AVL-002`) |
+| 9 | Failed build | No partial result is published; `--out` untouched |
+| 10 | The same recipe again | The same fingerprint and the same product |
+| 11 | Unauthorized execution | Rejected before any process starts (`CNC-REG-*`) |
 
-## 10. What a proof of concept must measure
+**Deliberate integration test:** two sections that are valid one by one but incompatible together (each passes its specialist's `validate`) **MUST** be stopped by the lead before building, at the whole or the buildable level ("valid but not buildable" fails).
 
-| Measure | Question |
-|---|---|
-| Interpreter's memory | How much does it spend visiting each specialist? Does it get lost with 5? |
-| Calls | How many round trips does it make with the lead and with the specialists? |
-| Errors caught | Do the specialists stop errors that a structure-only validation would let through? |
-| Questions to the user | Does the Storehouse really prevent repeated questions? |
-| Size and startup | How large are the binaries and how long do they take to start, sharing a folder and libraries? |
-| Maintenance | Can one specialist be updated without touching the others? |
+**Comparison with a single advisor:** the same bank of requests, with one advisor and with the Council. Measure: recipes built without intervention; errors caught only by the content level; errors caught only by the trial build; questions to the user (and repeated ones); calls; the interpreter's tokens; total time and the weight of process startup; revalidations caused by `stale`. The Council is worth keeping only if it clearly wins on at least one of these without losing much on the others.
 
-**Success criterion:** the Council clearly wins on at least one of these points without losing much on the others, compared with the same function done by a single advisor.
+## 17. Adoption: from one advisor to a Council
 
-## 11. Open questions
+1. **Split by contracts, not by count:** give a specialist only an area with its own rules and its own section shape.
+2. **Keep one executable at first** (`--advisor <id>` in the registry), to measure the Council without the cost of distributing processes; separate one or two specialists later, and measure again.
+3. **Write each specialist's card:** `owns`, `capabilities`, `inputs`, `outputs`, `needs_storehouse`, `section_schema`.
+4. **Write the lead:** the Storehouse keys, routing, `status`, the four validation levels, the build and publication.
+5. **Implement the seal** with RFC 8785 and check it against [seal-input.ode.json](council/examples/seal-input.ode.json) and [seal.ode.json](council/examples/seal.ode.json).
+6. **Install the local registry** next to the lead.
+7. **Pass the C5S-AP 1.0 contract test** with every advisor, and the acceptance tests of section 16.
 
-- The exact shape of the directory card and of each section's shape.
-- Whether third-party specialists will be allowed in the future.
-- The final name of the extension (provisional: Council / *Consejo*).
+## Out of scope / future work
+
+- **Not in 0.2:** third-party specialists, intermediate leaders, communication between specialists, parallel execution, a persistent mode, caches and automatic resumption.
+- **Rejected:** memory in the lead's process (only a `request_id` to correlate logs is allowed); replacing a failed section with a default; automatic fixes that choose a value; intercepting the Storehouse at the lead; an immutable seed; scores in routing; a command to compact large recipes; MCP's tool list as the directory.
+- **Later:** a SHA-256 of each executable in the registry; a `revise` command for changes of mind (meanwhile, seals and `stale` cover it); compatibility by semantic version; a `route_log` inside the recipe for debugging.
+
+## Open questions
+
+1. **Shared questions in one batch:** a C5S-AP 1.0 response carries one `ask_user`; this draft sends the batch as a list of `ask_user` in `status.data.questions`. Is that the right place?
+2. **Specialist `build`:** the Specialist profile asks for `validate` and `try`; section 11 also needs a `build` of its sections. Is it part of the profile, as written here?
+3. **Projection depth:** the projection includes the sections a section takes inputs from directly, not their own inputs. Is that enough?
+4. **Meaning of a key:** the lead compares `type` and `meaning` by exact equality of the text. Should there be stable identifiers for meanings?
+5. **Seals and revisions:** the seal covers the revision of each Storehouse key, not its value; it relies on the interpreter increasing the revision. Should it cover the value too?
+6. **Exit codes of failing specialists:** a missing specialist uses 6 (`retryable: false`) and one that answers badly twice uses 8. Do they fit?
+7. **Code areas:** the C5S-AP 1.0 code pattern allows areas of 2 to 4 letters, so routing uses `CNC-RTE-*` instead of `CNC-ROUTE-*`.
+8. **Recipe format:** 0.2 defines the recipe in JSON only. Should YAML be allowed?
+9. **Tie-break of the order:** code point order of section names. Is another criterion needed?
+10. **Temporary folder:** it must be on the same volume as `--out`, but this draft does not fix its name.
+
+## Appendices
+
+- JSON Schemas: [council/schemas/](council/schemas/) (registry, directory card and directory, route, recipe, Storehouse entry, seal, `status`, build report). They reuse [schemas/1.0/](../schemas/1.0/) through `$ref`.
+- Examples: [council/examples/](council/examples/), with a complete recipe, its projection, a ready recipe and its build report.
+- Check: [council/check_examples.py](council/check_examples.py) and [council/README.md](council/README.md).
+- Diagrams: the session (section 11) and the states of a section (section 9.4).

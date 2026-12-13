@@ -1,0 +1,20 @@
+{
+  "council_seal": "0.2",
+  "section": "ode",
+  "advisor_id": "symbolic",
+  "advisor_version": "0.2.0",
+  "schema_version": "1",
+  "content": {
+    "equation": "dy/dx = -2*y",
+    "initial": "y(0) = 1",
+    "range": [
+      0,
+      5
+    ],
+    "points": 51
+  },
+  "storehouse": {
+    "precision": 1
+  },
+  "inputs": {}
+}

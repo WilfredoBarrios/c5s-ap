@@ -1,0 +1,8 @@
+{
+  "value": 4,
+  "type": "integer",
+  "meaning": "decimal digits shown in results",
+  "revision": 1,
+  "from": "user",
+  "asked_by": "symbolic"
+}

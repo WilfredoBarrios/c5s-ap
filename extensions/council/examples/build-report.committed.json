@@ -1,0 +1,44 @@
+{
+  "build": {
+    "status": "committed",
+    "recipe_id": "550e8400-e29b-41d4-a716-446655440000",
+    "revision": 5,
+    "fingerprint": "sha256:8cb40719e71ddb17adcad0bdf57414e2e93cdd10f8e30c1ffaa2e0d76544b566"
+  },
+  "report": {
+    "order": [
+      "ode",
+      "chart"
+    ],
+    "sections_built": [
+      "ode",
+      "chart"
+    ],
+    "fixes_applied": [
+      {
+        "section": "chart",
+        "path": "/sections/chart/content/axes/x",
+        "before": "T",
+        "after": "t",
+        "reason": "The axis name must match the label of the input port."
+      }
+    ],
+    "polish_in_interface": [
+      "Legend colors"
+    ]
+  },
+  "written": [
+    {
+      "path": "out/ode/series.json",
+      "kind": "section_output",
+      "bytes": 1840,
+      "sha256": "5f2b51ca2fdc5baa31ec02e002f69aec7f7d1cd4c6c1dbec1c03a3a5bf2e4b4e"
+    },
+    {
+      "path": "out/chart/figure.svg",
+      "kind": "section_output",
+      "bytes": 9312,
+      "sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+    }
+  ]
+}

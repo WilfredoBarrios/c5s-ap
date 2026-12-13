@@ -1,0 +1,10 @@
+{
+  "hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a",
+  "advisor_id": "symbolic",
+  "advisor_version": "0.2.0",
+  "schema_version": "1",
+  "storehouse": {
+    "precision": 1
+  },
+  "inputs": {}
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/storehouse-entry.schema.json",
+  "title": "Council of advisors 0.2 - Storehouse entry",
+  "description": "One shared value of the recipe's Storehouse (section 8). $defs/key_definition is how the lead declares a key and how a specialist declares that it needs one.",
+  "type": "object",
+  "required": ["value", "type", "meaning", "revision", "from"],
+  "properties": {
+    "value": true,
+    "type": {"$ref": "#/$defs/type"},
+    "meaning": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "from": {"enum": ["user", "lead"]},
+    "asked_by": {"$ref": "council-registry.schema.json#/$defs/advisor_id"}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "string"}}}, "then": {"properties": {"value": {"type": "string"}}}},
+    {"if": {"properties": {"type": {"const": "integer"}}}, "then": {"properties": {"value": {"type": "integer"}}}},
+    {"if": {"properties": {"type": {"const": "number"}}}, "then": {"properties": {"value": {"type": "number"}}}},
+    {"if": {"properties": {"type": {"const": "boolean"}}}, "then": {"properties": {"value": {"type": "boolean"}}}},
+    {"if": {"properties": {"type": {"const": "array"}}}, "then": {"properties": {"value": {"type": "array"}}}},
+    {"if": {"properties": {"type": {"const": "object"}}}, "then": {"properties": {"value": {"type": "object"}}}},
+    {"if": {"properties": {"from": {"const": "user"}}}, "then": {"required": ["asked_by"]}}
+  ],
+  "$defs": {
+    "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
+    "type": {"enum": ["string", "integer", "number", "boolean", "array", "object"]},
+    "key_definition": {
+      "type": "object",
+      "required": ["key", "type", "meaning"],
+      "properties": {
+        "key": {"$ref": "#/$defs/key"},
+        "type": {"$ref": "#/$defs/type"},
+        "meaning": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

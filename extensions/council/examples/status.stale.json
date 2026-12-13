@@ -1,0 +1,29 @@
+{
+  "recipe_id": "550e8400-e29b-41d4-a716-446655440000",
+  "revision": 4,
+  "sections": {
+    "ode": {
+      "status": "ready",
+      "advisor_id": "symbolic"
+    },
+    "chart": {
+      "status": "stale",
+      "advisor_id": "plot",
+      "reason": "user_lang changed from revision 1 to 2 after chart was validated."
+    }
+  },
+  "storehouse_missing": [],
+  "questions": [],
+  "plan": [
+    {
+      "advisor_id": "plot",
+      "command": "validate",
+      "section": "chart"
+    }
+  ],
+  "summary": [
+    "ode is ready.",
+    "chart is stale: validate it again with plot.",
+    "Then validate and build with the lead."
+  ]
+}

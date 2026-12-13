@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/council-registry.schema.json",
+  "title": "Council of advisors 0.2 - local registry (council-registry.json)",
+  "description": "Installed with the application, next to the lead advisor. The interpreter only runs what is listed here: a path relative to the application folder plus fixed arguments. Never a shell, never free arguments (section 4).",
+  "type": "object",
+  "required": ["council_registry", "lead", "advisors"],
+  "properties": {
+    "council_registry": {"const": "1"},
+    "lead": {"$ref": "#/$defs/entry"},
+    "advisors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entry"}}
+  },
+  "$defs": {
+    "advisor_id": {
+      "description": "Opaque identifier of a logical advisor.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "entry": {
+      "type": "object",
+      "required": ["advisor_id", "exe", "args"],
+      "additionalProperties": false,
+      "properties": {
+        "advisor_id": {"$ref": "#/$defs/advisor_id"},
+        "exe": {
+          "description": "Relative to the application folder: no drive, no leading slash, no '..', no shell interpreter.",
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*\\.\\.)[A-Za-z0-9_./\\\\-]+$",
+          "not": {"pattern": "(?i)(^|[\\\\/])(cmd|command|sh|bash|zsh|powershell|pwsh|wscript|cscript)(\\.(exe|com|bat|cmd))?$"}
+        },
+        "args": {
+          "description": "Fixed arguments, written by the installer. Typically empty or [\"--advisor\", \"<advisor_id>\"].",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[A-Za-z0-9_.=-]+$"}
+        }
+      }
+    }
+  }
+}

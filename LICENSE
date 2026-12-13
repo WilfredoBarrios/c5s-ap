@@ -1,7 +1,8 @@
 C5S-AP · Coding5s Advisory Protocol
 Copyright (c) 2026 Wilfredo Barrios / Coding5s
 
-Specification and documents (everything outside schemas/, examples/, templates/ and contract-test/):
+Specification and documents (everything outside schemas/, examples/, templates/, contract-test/
+and extensions/council/):
   Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/legalcode
   You may share and adapt them for any purpose, provided you give
@@ -18,3 +19,7 @@ Templates (templates/):
 
 Contract test (contract-test/):
   MIT License. See contract-test/LICENSE.
+
+Council of advisors code, schemas and examples (extensions/council/), including check_examples.py:
+  MIT License. See contract-test/LICENSE (same text). The Council specification texts
+  (extensions/council-of-advisors*.md) and extensions/council/README.md are CC BY 4.0.

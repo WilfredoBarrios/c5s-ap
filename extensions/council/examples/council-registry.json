@@ -1,0 +1,26 @@
+{
+  "council_registry": "1",
+  "lead": {
+    "advisor_id": "lead",
+    "exe": "app-advisor.exe",
+    "args": [
+      "--advisor",
+      "lead"
+    ]
+  },
+  "advisors": [
+    {
+      "advisor_id": "symbolic",
+      "exe": "app-advisor.exe",
+      "args": [
+        "--advisor",
+        "symbolic"
+      ]
+    },
+    {
+      "advisor_id": "plot",
+      "exe": "plot/app-plot.exe",
+      "args": []
+    }
+  ]
+}
