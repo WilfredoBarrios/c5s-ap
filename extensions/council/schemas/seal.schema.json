@@ -10,16 +10,24 @@
     "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
     "advisor_version": {"type": "string", "minLength": 1},
     "schema_version": {"type": "string", "minLength": 1},
-    "storehouse": {"$ref": "#/$defs/storehouse_revisions"},
+    "storehouse": {"$ref": "#/$defs/storehouse_used"},
     "inputs": {"$ref": "#/$defs/input_hashes"}
   },
   "$defs": {
     "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "storehouse_revisions": {
-      "description": "The revision of every Storehouse key the section used.",
+    "storehouse_used": {
+      "description": "For every Storehouse key the section used: its revision and value_hash, the sha256 of the RFC 8785 canonical form of its value.",
       "type": "object",
       "propertyNames": {"$ref": "storehouse-entry.schema.json#/$defs/key"},
-      "additionalProperties": {"type": "integer", "minimum": 1}
+      "additionalProperties": {
+        "type": "object",
+        "required": ["revision", "value_hash"],
+        "additionalProperties": false,
+        "properties": {
+          "revision": {"type": "integer", "minimum": 1},
+          "value_hash": {"$ref": "#/$defs/sha256"}
+        }
+      }
     },
     "input_hashes": {
       "description": "For every input port, the seal hash of the section it comes from.",
@@ -39,7 +47,7 @@
         "advisor_version": {"type": "string"},
         "schema_version": {"type": "string"},
         "content": {"type": "object"},
-        "storehouse": {"$ref": "#/$defs/storehouse_revisions"},
+        "storehouse": {"$ref": "#/$defs/storehouse_used"},
         "inputs": {"$ref": "#/$defs/input_hashes"}
       }
     }

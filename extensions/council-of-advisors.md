@@ -138,14 +138,14 @@ Other examples: [route.ambiguous.json](council/examples/route.ambiguous.json) an
   "precision": {"value": 4, "type": "integer", "meaning": "decimal digits shown in results", "revision": 1, "from": "user", "asked_by": "symbolic"}},
  "sections": {
   "ode": {"advisor_id": "symbolic", "status": "ready",
-   "seal": {"hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a", "advisor_id": "symbolic",
-            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"precision": 1}, "inputs": {}},
+   "seal": {"hash": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03", "advisor_id": "symbolic",
+            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"precision": {"revision": 1, "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}, "inputs": {}},
    "inputs": {},
    "content": {"equation": "dy/dx = -2*y", "initial": "y(0) = 1", "range": [0, 5], "points": 51}},
   "chart": {"advisor_id": "plot", "status": "stale",
-   "seal": {"hash": "sha256:8eff922b818845b777115e80466b80601bb25191185f96a6aec8701a11ac6536", "advisor_id": "plot",
-            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"user_lang": 1},
-            "inputs": {"series": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a"}},
+   "seal": {"hash": "sha256:fdff96883cdb3a4ba19d08381c3c0beeaf9658c01dca539a79dde93fb091652c", "advisor_id": "plot",
+            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"user_lang": {"revision": 1, "value_hash": "sha256:50eac10e7966a04e139902940a2a8e129a4597574c709cb8d01939ace56ff9c3"}},
+            "inputs": {"series": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03"}},
    "inputs": {"series": {"from": "ode.series"}},
    "content": {"plot_type": "2d", "axes": {"x": "t", "y": "y(t)"}, "title": "Decaimiento exponencial"}}}}
 ```
@@ -158,11 +158,11 @@ Other examples: [route.ambiguous.json](council/examples/route.ambiguous.json) an
 
 ## 8. The Storehouse
 
-- **Keys:** the lead defines them in `hello.data.council.storehouse_keys`, each with `key`, `type` and `meaning` (and explains them with `explain storehouse`). The interpreter **MUST NOT** invent keys (`CNC-STO-001`, exit code 1).
+- **Keys:** the lead defines them in `hello.data.council.storehouse_keys`, each with `key`, `type` and `meaning` (and explains them with `explain storehouse`). **The key name is the identifier.** The interpreter **MUST NOT** invent keys (`CNC-STO-001`, exit code 1).
 - **Entries:** `{value, type, meaning, revision, from, asked_by}` ([storehouse-entry.schema.json](council/schemas/storehouse-entry.schema.json)). `from` is `user` (a user decision, with `asked_by`: who needed it) or `lead` (a common value the lead supplies). `value` **MUST** match `type` (`CNC-STO-002`, exit code 1).
-- **Meaning:** a specialist that declares a key in `needs_storehouse` with a `type` or `meaning` different from the lead's definition is an installation defect: the lead lists it as `unavailable` (`CNC-STO-003`, exit code 8).
+- **Specialists' keys:** a specialist **MUST NOT** declare in `needs_storehouse` a key the lead did not define (`CNC-STO-004`), nor a lead key with another `type` (`CNC-STO-003`); both are installation defects (exit code 8), and the lead lists that specialist as `unavailable`. `meaning` is documentation: it is not compared.
 - **Who writes:** only the interpreter, with the user's decisions and the lead's values. Specialists **MUST NOT** write to it.
-- **Changing a value** is a new decision: the interpreter increases its `revision` (and the recipe's), and every section that used the key becomes `stale` through its seal (section 9).
+- **Changing a value** is a new decision: the interpreter increases its `revision` (and the recipe's), and every section that used the key becomes `stale` through its seal (section 9). The seal also records a hash of the value, so a value changed without a new revision also makes those sections `stale`.
 - **Shared questions in one batch:** the lead's `status` lists the missing keys in `storehouse_missing` and returns one C5S-AP 1.0 `ask_user` per key in `questions`, each with `answer: {"via": "draft", "path": "/storehouse/<key>"}`. The interpreter **SHOULD** ask them together, at the start. Example: [status.questions.json](council/examples/status.questions.json).
 - **A specialist's `ask_user`** **MUST** only ask for keys of its `needs_storehouse` (`answer.path` `/storehouse/<key>`) or for decisions of its own sections (`/sections/<its section>/...`). Anything else is a protocol error (section 12): the interpreter does not ask the user.
 
@@ -181,7 +181,7 @@ Other examples: [route.ambiguous.json](council/examples/route.ambiguous.json) an
   - `section`: the section name;
   - `advisor_id`, `advisor_version` (the card's `version`) and `schema_version`;
   - `content`: the section's content;
-  - `storehouse`: `{key: revision}` for every key of the specialist's `needs_storehouse` present in the Storehouse;
+  - `storehouse`: `{key: {revision, value_hash}}` for every key of the specialist's `needs_storehouse` present in the Storehouse, where `value_hash` is `"sha256:"` + the SHA-256 of the RFC 8785 canonical form of the value;
   - `inputs`: `{port: hash}`, the seal `hash` of the section each input port comes from.
 - **`hash`** = `"sha256:"` followed by the lowercase hexadecimal SHA-256 of the UTF-8 bytes of the seal input serialized with the JSON Canonicalization Scheme ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)). The seal also repeats `advisor_id`, `advisor_version`, `schema_version`, `storehouse` and `inputs`.
 
@@ -191,22 +191,22 @@ Seal input of `ode` ([seal-input.ode.json](council/examples/seal-input.ode.json)
 ```json
 {"council_seal": "0.2", "section": "ode", "advisor_id": "symbolic", "advisor_version": "0.2.0", "schema_version": "1",
  "content": {"equation": "dy/dx = -2*y", "initial": "y(0) = 1", "range": [0, 5], "points": 51},
- "storehouse": {"precision": 1}, "inputs": {}}
+ "storehouse": {"precision": {"revision": 1, "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}, "inputs": {}}
 ```
 
-Its canonical form is `{"advisor_id":"symbolic","advisor_version":"0.2.0","content":{"equation":"dy/dx = -2*y","initial":"y(0) = 1","points":51,"range":[0,5]},"council_seal":"0.2","inputs":{},"schema_version":"1","section":"ode","storehouse":{"precision":1}}`, and the seal is:
+Its canonical form is `{"advisor_id":"symbolic","advisor_version":"0.2.0","content":{"equation":"dy/dx = -2*y","initial":"y(0) = 1","points":51,"range":[0,5]},"council_seal":"0.2","inputs":{},"schema_version":"1","section":"ode","storehouse":{"precision":{"revision":1,"value_hash":"sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}}`, and the seal is:
 
 <!-- example: seal.ode.json -->
 ```json
-{"hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a",
+{"hash": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03",
  "advisor_id": "symbolic", "advisor_version": "0.2.0", "schema_version": "1",
- "storehouse": {"precision": 1}, "inputs": {}}
+ "storehouse": {"precision": {"revision": 1, "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}, "inputs": {}}
 ```
 
 ### 9.4 States
 - The lead, without memory, **derives** each section's state from the recipe, in topological order:
   - no seal: `draft` (or `failed`, if the recipe says so);
-  - the seal recomputed with the current content, the current versions of the directory, the current Storehouse revisions and the current seals of its inputs differs from `seal.hash`, or one of its inputs is `draft`, `stale` or `failed`: **`stale`**;
+  - the seal recomputed with the current content, the current versions of the directory, the current Storehouse revisions and values, and the current seals of its inputs differs from `seal.hash`, or one of its inputs is `draft`, `stale` or `failed`: **`stale`**;
   - the recipe says `failed`: `failed`;
   - otherwise `validated`, and **`ready`** when all its inputs are `ready` and it passes the structure and whole levels (section 10).
 - `failed` is written by the interpreter when the specialist's `validate` rejects the section, or when the buildable level blames it. The lead **MAY** lower a state; it **MUST NOT** raise it beyond what the seals prove.
@@ -219,8 +219,8 @@ stateDiagram-v2
   draft --> validated: specialist validate passes (seal)
   draft --> failed: specialist validate fails
   validated --> ready: inputs ready, structure and whole pass
-  validated --> stale: content, Storehouse, input seal or version changed
-  ready --> stale: content, Storehouse, input seal or version changed
+  validated --> stale: content, Storehouse value, input seal or version changed
+  ready --> stale: content, Storehouse value, input seal or version changed
   ready --> failed: buildable level blames the section
   stale --> validated: validated again (new seal)
   failed --> draft: the interpreter fixes the content
@@ -243,7 +243,7 @@ stateDiagram-v2
 
 ### 11.1 Order and temporary folder
 - `build --input <recipe> --out <folder>` of the lead first runs `validate` (section 10). Then it asks each specialist, **in series and in topological order**, to build its section: `build --input <projection> --section <name> --out <tmp>/<section>/`.
-- `<tmp>` is a temporary folder **on the same volume as `--out`**. Each specialist **MUST** write only inside `<tmp>/<section>/`.
+- `<tmp>` is a temporary folder; each implementation chooses its name and place, but it **MUST** be **on the same volume as `--out`**. Each specialist **MUST** write only inside `<tmp>/<section>/`.
 
 ### 11.2 Verification
 - The lead checks that every declared output exists, and that no two sections would write the same final file (`CNC-BLD-001`, exit code 1): never "the last one wins". When everything passes, the build is **`verified`**.
@@ -260,7 +260,7 @@ stateDiagram-v2
 <!-- example: build-report.committed.json -->
 ```json
 {"build": {"status": "committed", "recipe_id": "550e8400-e29b-41d4-a716-446655440000", "revision": 5,
-  "fingerprint": "sha256:8cb40719e71ddb17adcad0bdf57414e2e93cdd10f8e30c1ffaa2e0d76544b566"},
+  "fingerprint": "sha256:25e8448014b9f1737016d4f5b2609848cacae44992fc0bc2bc482dcfc7df580f"},
  "report": {"order": ["ode", "chart"], "sections_built": ["ode", "chart"],
   "fixes_applied": [{"section": "chart", "path": "/sections/chart/content/axes/x", "before": "T", "after": "t",
                      "reason": "The axis name must match the label of the input port."}],
@@ -339,7 +339,8 @@ sequenceDiagram
 | `CNC-DEP-003` | error | 1 | An output type is not accepted by the input |
 | `CNC-STO-001` | error | 1 | A Storehouse key the lead did not define |
 | `CNC-STO-002` | error | 1 | A Storehouse value does not match its type |
-| `CNC-STO-003` | error | 8 | A specialist uses a key with another type or meaning (installation defect) |
+| `CNC-STO-003` | error | 8 | A specialist declares a lead key with another type (installation defect) |
+| `CNC-STO-004` | error | 8 | A specialist declares a key the lead did not define (installation defect) |
 | `CNC-SEAL-001` | error | 1 | A section without a seal (`draft`) when the lead validates or builds |
 | `CNC-SEAL-002` | error | 1 | A seal does not match: the section is `stale` |
 | `CNC-SEC-001` | error | 1 | `build` with a `stale` section |
@@ -361,7 +362,7 @@ sequenceDiagram
 
 ## 14. Determinism: the complete fingerprint
 
-- The product depends only on: the protocol versions (C5S-AP and Council), the lead's application name and version, the version of every advisor and the `schema_version` of every section, the seal of every section (which covers its content, its Storehouse revisions and its inputs) and the value and revision of every Storehouse key (including the seed).
+- The product depends only on: the protocol versions (C5S-AP and Council), the lead's application name and version, the version of every advisor and the `schema_version` of every section, the seal of every section (which covers its content, the revisions and value hashes of its Storehouse keys, and its inputs) and the value and revision of every Storehouse key (including the seed).
 - **The build fingerprint** is `"sha256:"` + the SHA-256 of the RFC 8785 canonical form of the object `{"council_fingerprint": "0.2", "c5s_ap": "1.0", "app": {name, version}, "advisors": {advisor_id: version}, "schemas": {section: schema_version}, "sections": {section: seal hash}, "storehouse": {key: {value, revision}}}`. The same fingerprint **MUST** give the same product.
 - The example report of section 11.4 carries the real fingerprint of [council-recipe.ready.json](council/examples/council-recipe.ready.json) with the lead `example-lead` 0.2.0.
 
@@ -406,20 +407,11 @@ sequenceDiagram
 
 - **Not in 0.2:** third-party specialists, intermediate leaders, communication between specialists, parallel execution, a persistent mode, caches and automatic resumption.
 - **Rejected:** memory in the lead's process (only a `request_id` to correlate logs is allowed); replacing a failed section with a default; automatic fixes that choose a value; intercepting the Storehouse at the lead; an immutable seed; scores in routing; a command to compact large recipes; MCP's tool list as the directory.
-- **Later:** a SHA-256 of each executable in the registry; a `revise` command for changes of mind (meanwhile, seals and `stale` cover it); compatibility by semantic version; a `route_log` inside the recipe for debugging.
+- **Later:** a SHA-256 of each executable in the registry; a `revise` command for changes of mind (meanwhile, seals and `stale` cover it); compatibility by semantic version; a `route_log` inside the recipe for debugging; recipes in YAML (0.2 defines JSON only).
 
 ## Open questions
 
-1. **Shared questions in one batch:** a C5S-AP 1.0 response carries one `ask_user`; this draft sends the batch as a list of `ask_user` in `status.data.questions`. Is that the right place?
-2. **Specialist `build`:** the Specialist profile asks for `validate` and `try`; section 11 also needs a `build` of its sections. Is it part of the profile, as written here?
-3. **Projection depth:** the projection includes the sections a section takes inputs from directly, not their own inputs. Is that enough?
-4. **Meaning of a key:** the lead compares `type` and `meaning` by exact equality of the text. Should there be stable identifiers for meanings?
-5. **Seals and revisions:** the seal covers the revision of each Storehouse key, not its value; it relies on the interpreter increasing the revision. Should it cover the value too?
-6. **Exit codes of failing specialists:** a missing specialist uses 6 (`retryable: false`) and one that answers badly twice uses 8. Do they fit?
-7. **Code areas:** the C5S-AP 1.0 code pattern allows areas of 2 to 4 letters, so routing uses `CNC-RTE-*` instead of `CNC-ROUTE-*`.
-8. **Recipe format:** 0.2 defines the recipe in JSON only. Should YAML be allowed?
-9. **Tie-break of the order:** code point order of section names. Is another criterion needed?
-10. **Temporary folder:** it must be on the same volume as `--out`, but this draft does not fix its name.
+None in this revision. Comments and new questions go to the repository's *issues*.
 
 ## Appendices
 

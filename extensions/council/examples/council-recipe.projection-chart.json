@@ -18,12 +18,15 @@
       "advisor_id": "symbolic",
       "status": "ready",
       "seal": {
-        "hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a",
+        "hash": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03",
         "advisor_id": "symbolic",
         "advisor_version": "0.2.0",
         "schema_version": "1",
         "storehouse": {
-          "precision": 1
+          "precision": {
+            "revision": 1,
+            "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+          }
         },
         "inputs": {}
       },
@@ -42,15 +45,18 @@
       "advisor_id": "plot",
       "status": "stale",
       "seal": {
-        "hash": "sha256:8eff922b818845b777115e80466b80601bb25191185f96a6aec8701a11ac6536",
+        "hash": "sha256:fdff96883cdb3a4ba19d08381c3c0beeaf9658c01dca539a79dde93fb091652c",
         "advisor_id": "plot",
         "advisor_version": "0.2.0",
         "schema_version": "1",
         "storehouse": {
-          "user_lang": 1
+          "user_lang": {
+            "revision": 1,
+            "value_hash": "sha256:50eac10e7966a04e139902940a2a8e129a4597574c709cb8d01939ace56ff9c3"
+          }
         },
         "inputs": {
-          "series": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a"
+          "series": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03"
         }
       },
       "inputs": {

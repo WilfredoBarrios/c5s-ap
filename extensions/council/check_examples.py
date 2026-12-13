@@ -9,6 +9,8 @@ It checks that:
 - the seal of every sealed section is the SHA-256 of the RFC 8785 canonical form of its seal input (section 9.3),
   and the status written in each recipe is the status the lead derives from the seals (section 9.4);
 - the build fingerprint is the SHA-256 of the canonical form of its fingerprint input (section 14);
+- the lead catches the negative cases: a Storehouse key it did not define (CNC-STO-004), a value changed with the
+  same revision, a changed section (both make their users stale); meaning texts are not compared;
 - every JSON block of ``extensions/council-of-advisors*.md`` is preceded by ``<!-- example: file -->`` (and equal to
   that example) or ``<!-- schema: name -->`` (and valid against it), and every example is ASCII-only.
 
@@ -130,13 +132,30 @@ def sha256(value) -> str:
 
 
 # ── seals, status and fingerprint (sections 9 and 14) ────────────────────────
-def seal_input(name, section, card, storehouse, upstream_hashes):
+def storehouse_used(card, storehouse):
+    """{key: {revision, value_hash}} of every key of the card's needs_storehouse present in the Storehouse."""
+    return {k["key"]: {"revision": storehouse[k["key"]]["revision"], "value_hash": sha256(storehouse[k["key"]]["value"])}
+            for k in card["needs_storehouse"] if k["key"] in storehouse}
+
+
+def seal_input(name, section, card, used, upstream_hashes):
     return {"council_seal": "0.2", "section": name, "advisor_id": card["advisor_id"],
             "advisor_version": card["version"], "schema_version": card["schema_version"],
-            "content": section["content"],
-            "storehouse": {k["key"]: storehouse[k["key"]]["revision"] for k in card["needs_storehouse"]
-                           if k["key"] in storehouse},
-            "inputs": upstream_hashes}
+            "content": section["content"], "storehouse": used, "inputs": upstream_hashes}
+
+
+def directory_problems(directory):
+    """What the lead checks in every available card against its own Storehouse keys (section 8): the key name is
+    the identifier; an undefined key is CNC-STO-004 and another type CNC-STO-003. Meaning texts are not compared."""
+    defined = {k["key"]: k["type"] for k in directory["storehouse_keys"]}
+    found = []
+    for adv in directory["advisors"]:
+        for k in (adv.get("card") or {}).get("needs_storehouse", []):
+            if k["key"] not in defined:
+                found.append(("CNC-STO-004", adv["advisor_id"], k["key"]))
+            elif k["type"] != defined[k["key"]]:
+                found.append(("CNC-STO-003", adv["advisor_id"], k["key"]))
+    return found
 
 
 def topological(sections):
@@ -166,11 +185,10 @@ def derive(recipe, cards, update=False):
         if seal is None:
             status[name] = sec["status"] if sec["status"] in ("draft", "failed") else "draft"
             continue
-        if update:                                      # seal as the specialist gave it: its recorded revisions
+        if update:                                      # seal as the specialist gave it: its recorded Storehouse
             seal["inputs"] = ups
-            seal["hash"] = sha256(seal_input(name, sec, card, {k: {"revision": r} for k, r in
-                                                               seal["storehouse"].items()}, ups))
-        now = seal_input(name, sec, card, store, ups)
+            seal["hash"] = sha256(seal_input(name, sec, card, seal["storehouse"], ups))
+        now = seal_input(name, sec, card, storehouse_used(card, store), ups)
         expected[name] = sha256(now)
         if any(status[d] in ("draft", "stale", "failed") for d in deps[name]) or expected[name] != seal["hash"]:
             status[name] = "stale"
@@ -256,8 +274,43 @@ def main(update=False) -> int:
     for sec, s in ready["sections"].items():
         if s["seal"]["hash"] != derive(ready, cards)[1][sec]:
             problems.append(f"council-recipe.ready.json: the seal of {sec} does not match")
-    if load("seal.ode.json")["hash"] != ready["sections"]["ode"]["seal"]["hash"]:
+    if load("seal.ode.json") != ready["sections"]["ode"]["seal"]:
         problems.append("seal.ode.json and the ode seal of council-recipe.ready.json differ")
+    if seal_in != seal_input("ode", ready["sections"]["ode"], cards["symbolic"],
+                             storehouse_used(cards["symbolic"], ready["storehouse"]), {}):
+        problems.append("seal-input.ode.json is not the seal input of ode in council-recipe.ready.json")
+
+    # the directory, and the negative cases the lead must catch
+    directory = load("directory.lead-hello.json")
+    for code, adv, key in directory_problems(directory):
+        problems.append(f"directory.lead-hello.json: {code} for {adv}, key {key}")
+    negative = 0
+    bad_dir = json.loads(json.dumps(directory))
+    bad_dir["advisors"][1]["card"]["needs_storehouse"].append(
+        {"key": "label_font", "type": "string", "meaning": "font of chart labels"})
+    if [c for c, _, _ in directory_problems(bad_dir)] != ["CNC-STO-004"]:
+        problems.append("negative case: a key the lead did not define is not reported as CNC-STO-004")
+    negative += 1
+    bad_dir = json.loads(json.dumps(directory))
+    bad_dir["advisors"][0]["card"]["needs_storehouse"][0]["meaning"] = "another text, only documentation"
+    if directory_problems(bad_dir):
+        problems.append("negative case: a different meaning text must not be compared")
+    negative += 1
+    same_rev = json.loads(json.dumps(ready))
+    same_rev["storehouse"]["user_lang"]["value"] = "en"          # changed value, same revision
+    if derive(same_rev, cards)[0] != {"ode": "ready", "chart": "stale"}:
+        problems.append("negative case: a value changed with the same revision does not make chart stale")
+    negative += 1
+    unused = json.loads(json.dumps(ready))
+    unused["storehouse"]["seed"]["value"] = 7                     # a key no section uses
+    if derive(unused, cards)[0] != {"ode": "ready", "chart": "ready"}:
+        problems.append("negative case: a key no section uses must not make anything stale")
+    negative += 1
+    changed = json.loads(json.dumps(ready))
+    changed["sections"]["ode"]["content"]["points"] = 52
+    if derive(changed, cards)[0] != {"ode": "stale", "chart": "stale"}:
+        problems.append("negative case: a changed section does not make its dependents stale")
+    negative += 1
     report = load("build-report.committed.json")
     fp = sha256(fingerprint_input(ready, cards, lead))
     if update:
@@ -314,7 +367,7 @@ def main(update=False) -> int:
     print(f"seal of examples/seal.ode.json: {sha256(seal_in)}")
     print(f"build fingerprint: {fp}")
     print(f"{len(list((HERE / 'schemas').glob('*.json')))} schemas, {len(MANIFEST)} examples, "
-          f"{blocks} specification blocks: {'OK' if not problems else str(len(problems)) + ' problems'}")
+          f"{negative} negative cases, {blocks} specification blocks: {'OK' if not problems else str(len(problems)) + ' problems'}")
     return 1 if problems else 0
 
 

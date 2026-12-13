@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/storehouse-entry.schema.json",
   "title": "Council of advisors 0.2 - Storehouse entry",
-  "description": "One shared value of the recipe's Storehouse (section 8). $defs/key_definition is how the lead declares a key and how a specialist declares that it needs one.",
+  "description": "One shared value of the recipe's Storehouse (section 8). $defs/key_definition is how the lead defines a key and how a specialist declares that it needs one: the key name is the identifier, defined by the lead; meaning is documentation and is not compared.",
   "type": "object",
   "required": ["value", "type", "meaning", "revision", "from"],
   "properties": {

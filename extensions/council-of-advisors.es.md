@@ -138,14 +138,14 @@ Otros ejemplos: [route.ambiguous.json](council/examples/route.ambiguous.json) y 
   "precision": {"value": 4, "type": "integer", "meaning": "decimal digits shown in results", "revision": 1, "from": "user", "asked_by": "symbolic"}},
  "sections": {
   "ode": {"advisor_id": "symbolic", "status": "ready",
-   "seal": {"hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a", "advisor_id": "symbolic",
-            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"precision": 1}, "inputs": {}},
+   "seal": {"hash": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03", "advisor_id": "symbolic",
+            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"precision": {"revision": 1, "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}, "inputs": {}},
    "inputs": {},
    "content": {"equation": "dy/dx = -2*y", "initial": "y(0) = 1", "range": [0, 5], "points": 51}},
   "chart": {"advisor_id": "plot", "status": "stale",
-   "seal": {"hash": "sha256:8eff922b818845b777115e80466b80601bb25191185f96a6aec8701a11ac6536", "advisor_id": "plot",
-            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"user_lang": 1},
-            "inputs": {"series": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a"}},
+   "seal": {"hash": "sha256:fdff96883cdb3a4ba19d08381c3c0beeaf9658c01dca539a79dde93fb091652c", "advisor_id": "plot",
+            "advisor_version": "0.2.0", "schema_version": "1", "storehouse": {"user_lang": {"revision": 1, "value_hash": "sha256:50eac10e7966a04e139902940a2a8e129a4597574c709cb8d01939ace56ff9c3"}},
+            "inputs": {"series": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03"}},
    "inputs": {"series": {"from": "ode.series"}},
    "content": {"plot_type": "2d", "axes": {"x": "t", "y": "y(t)"}, "title": "Decaimiento exponencial"}}}}
 ```
@@ -158,11 +158,11 @@ Otros ejemplos: [route.ambiguous.json](council/examples/route.ambiguous.json) y 
 
 ## 8. El Almacén
 
-- **Claves:** el líder las define en `hello.data.council.storehouse_keys`, cada una con `key`, `type` y `meaning` (y las explica con `explain storehouse`). El intérprete **NO DEBE** inventar claves (`CNC-STO-001`, código de salida 1).
+- **Claves:** el líder las define en `hello.data.council.storehouse_keys`, cada una con `key`, `type` y `meaning` (y las explica con `explain storehouse`). **El nombre de la clave es el identificador.** El intérprete **NO DEBE** inventar claves (`CNC-STO-001`, código de salida 1).
 - **Entradas:** `{value, type, meaning, revision, from, asked_by}` ([storehouse-entry.schema.json](council/schemas/storehouse-entry.schema.json)). `from` es `user` (una decisión del usuario, con `asked_by`: quién la necesitó) o `lead` (un valor común que pone el líder). `value` **DEBE** coincidir con `type` (`CNC-STO-002`, código de salida 1).
-- **Significado:** un especialista que declara una clave en `needs_storehouse` con un `type` o `meaning` distinto de la definición del líder es un defecto de instalación: el líder lo lista como `unavailable` (`CNC-STO-003`, código de salida 8).
+- **Claves de los especialistas:** un especialista **NO DEBE** declarar en `needs_storehouse` una clave que el líder no haya definido (`CNC-STO-004`), ni una clave del líder con otro `type` (`CNC-STO-003`); ambos son defectos de instalación (código de salida 8), y el líder lista a ese especialista como `unavailable`. `meaning` es documentación: no se compara.
 - **Quién escribe:** solo el intérprete, con las decisiones del usuario y los valores del líder. Los especialistas **NO DEBEN** escribir en él.
-- **Cambiar un valor** es una decisión nueva: el intérprete sube su `revision` (y la de la receta), y toda sección que usó la clave queda `stale` por su sello (sección 9).
+- **Cambiar un valor** es una decisión nueva: el intérprete sube su `revision` (y la de la receta), y toda sección que usó la clave queda `stale` por su sello (sección 9). El sello registra además una huella del valor, así que un valor cambiado sin revisión nueva también deja esas secciones `stale`.
 - **Preguntas compartidas en una tanda:** el `status` del líder lista las claves que faltan en `storehouse_missing` y devuelve un `ask_user` de C5S-AP 1.0 por clave en `questions`, cada uno con `answer: {"via": "draft", "path": "/storehouse/<clave>"}`. El intérprete **DEBERÍA** hacerlas juntas, al principio. Ejemplo: [status.questions.json](council/examples/status.questions.json).
 - **El `ask_user` de un especialista** **DEBE** preguntar solo por claves de su `needs_storehouse` (`answer.path` `/storehouse/<clave>`) o por decisiones de sus propias secciones (`/sections/<su sección>/...`). Cualquier otra cosa es un error de protocolo (sección 12): el intérprete no le pregunta al usuario.
 
@@ -181,7 +181,7 @@ Otros ejemplos: [route.ambiguous.json](council/examples/route.ambiguous.json) y 
   - `section`: el nombre de la sección;
   - `advisor_id`, `advisor_version` (la `version` de la tarjeta) y `schema_version`;
   - `content`: el contenido de la sección;
-  - `storehouse`: `{clave: revisión}` de cada clave del `needs_storehouse` del especialista presente en el Almacén;
+  - `storehouse`: `{clave: {revision, value_hash}}` de cada clave del `needs_storehouse` del especialista presente en el Almacén, donde `value_hash` es `"sha256:"` + el SHA-256 de la forma canónica RFC 8785 del valor;
   - `inputs`: `{puerto: hash}`, el `hash` del sello de la sección de la que viene cada puerto de entrada.
 - **`hash`** = `"sha256:"` seguido del SHA-256 en hexadecimal minúsculo de los bytes UTF-8 de la entrada del sello serializada con el JSON Canonicalization Scheme ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)). El sello repite además `advisor_id`, `advisor_version`, `schema_version`, `storehouse` e `inputs`.
 
@@ -191,22 +191,22 @@ Entrada del sello de `ode` ([seal-input.ode.json](council/examples/seal-input.od
 ```json
 {"council_seal": "0.2", "section": "ode", "advisor_id": "symbolic", "advisor_version": "0.2.0", "schema_version": "1",
  "content": {"equation": "dy/dx = -2*y", "initial": "y(0) = 1", "range": [0, 5], "points": 51},
- "storehouse": {"precision": 1}, "inputs": {}}
+ "storehouse": {"precision": {"revision": 1, "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}, "inputs": {}}
 ```
 
-Su forma canónica es `{"advisor_id":"symbolic","advisor_version":"0.2.0","content":{"equation":"dy/dx = -2*y","initial":"y(0) = 1","points":51,"range":[0,5]},"council_seal":"0.2","inputs":{},"schema_version":"1","section":"ode","storehouse":{"precision":1}}`, y el sello es:
+Su forma canónica es `{"advisor_id":"symbolic","advisor_version":"0.2.0","content":{"equation":"dy/dx = -2*y","initial":"y(0) = 1","points":51,"range":[0,5]},"council_seal":"0.2","inputs":{},"schema_version":"1","section":"ode","storehouse":{"precision":{"revision":1,"value_hash":"sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}}`, y el sello es:
 
 <!-- example: seal.ode.json -->
 ```json
-{"hash": "sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a",
+{"hash": "sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03",
  "advisor_id": "symbolic", "advisor_version": "0.2.0", "schema_version": "1",
- "storehouse": {"precision": 1}, "inputs": {}}
+ "storehouse": {"precision": {"revision": 1, "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"}}, "inputs": {}}
 ```
 
 ### 9.4 Estados
 - El líder, sin memoria, **deduce** el estado de cada sección a partir de la receta, en orden topológico:
   - sin sello: `draft` (o `failed`, si la receta lo dice);
-  - el sello recalculado con el contenido actual, las versiones actuales del directorio, las revisiones actuales del Almacén y los sellos actuales de sus entradas difiere de `seal.hash`, o una de sus entradas está `draft`, `stale` o `failed`: **`stale`**;
+  - el sello recalculado con el contenido actual, las versiones actuales del directorio, las revisiones y valores actuales del Almacén, y los sellos actuales de sus entradas difiere de `seal.hash`, o una de sus entradas está `draft`, `stale` o `failed`: **`stale`**;
   - la receta dice `failed`: `failed`;
   - si no, `validated`, y **`ready`** cuando todas sus entradas están `ready` y pasa los niveles de estructura y conjunto (sección 10).
 - `failed` lo escribe el intérprete cuando el `validate` del especialista rechaza la sección, o cuando el nivel construible la señala. El líder **PUEDE** bajar un estado; **NO DEBE** subirlo más allá de lo que prueban los sellos.
@@ -219,8 +219,8 @@ stateDiagram-v2
   draft --> validated: el validate del especialista pasa (sello)
   draft --> failed: el validate del especialista falla
   validated --> ready: entradas listas, estructura y conjunto pasan
-  validated --> stale: cambió contenido, Almacén, sello de entrada o versión
-  ready --> stale: cambió contenido, Almacén, sello de entrada o versión
+  validated --> stale: cambió contenido, valor del Almacén, sello de entrada o versión
+  ready --> stale: cambió contenido, valor del Almacén, sello de entrada o versión
   ready --> failed: el nivel construible señala la sección
   stale --> validated: validada de nuevo (sello nuevo)
   failed --> draft: el intérprete corrige el contenido
@@ -243,7 +243,7 @@ stateDiagram-v2
 
 ### 11.1 Orden y carpeta temporal
 - `build --input <receta> --out <carpeta>` del líder corre primero `validate` (sección 10). Luego pide a cada especialista, **en serie y en orden topológico**, que construya su sección: `build --input <proyección> --section <nombre> --out <tmp>/<sección>/`.
-- `<tmp>` es una carpeta temporal **en el mismo volumen que `--out`**. Cada especialista **DEBE** escribir solo dentro de `<tmp>/<sección>/`.
+- `<tmp>` es una carpeta temporal; cada implementación decide su nombre y lugar, pero **DEBE** estar **en el mismo volumen que `--out`**. Cada especialista **DEBE** escribir solo dentro de `<tmp>/<sección>/`.
 
 ### 11.2 Verificación
 - El líder comprueba que existe cada salida declarada y que dos secciones no escribirían el mismo archivo final (`CNC-BLD-001`, código de salida 1): nunca «gana la última». Cuando todo pasa, la construcción queda **`verified`**.
@@ -260,7 +260,7 @@ stateDiagram-v2
 <!-- example: build-report.committed.json -->
 ```json
 {"build": {"status": "committed", "recipe_id": "550e8400-e29b-41d4-a716-446655440000", "revision": 5,
-  "fingerprint": "sha256:8cb40719e71ddb17adcad0bdf57414e2e93cdd10f8e30c1ffaa2e0d76544b566"},
+  "fingerprint": "sha256:25e8448014b9f1737016d4f5b2609848cacae44992fc0bc2bc482dcfc7df580f"},
  "report": {"order": ["ode", "chart"], "sections_built": ["ode", "chart"],
   "fixes_applied": [{"section": "chart", "path": "/sections/chart/content/axes/x", "before": "T", "after": "t",
                      "reason": "The axis name must match the label of the input port."}],
@@ -339,7 +339,8 @@ sequenceDiagram
 | `CNC-DEP-003` | error | 1 | La entrada no acepta el tipo de la salida |
 | `CNC-STO-001` | error | 1 | Una clave del Almacén que el líder no definió |
 | `CNC-STO-002` | error | 1 | Un valor del Almacén no coincide con su tipo |
-| `CNC-STO-003` | error | 8 | Un especialista usa una clave con otro tipo o significado (defecto de instalación) |
+| `CNC-STO-003` | error | 8 | Un especialista declara una clave del líder con otro tipo (defecto de instalación) |
+| `CNC-STO-004` | error | 8 | Un especialista declara una clave que el líder no definió (defecto de instalación) |
 | `CNC-SEAL-001` | error | 1 | Una sección sin sello (`draft`) cuando el líder valida o construye |
 | `CNC-SEAL-002` | error | 1 | Un sello no coincide: la sección está `stale` |
 | `CNC-SEC-001` | error | 1 | `build` con una sección `stale` |
@@ -361,7 +362,7 @@ sequenceDiagram
 
 ## 14. Determinismo: la huella completa
 
-- El producto depende solo de: las versiones del protocolo (C5S-AP y Consejo), el nombre y la versión de la aplicación del líder, la versión de cada asesor y el `schema_version` de cada sección, el sello de cada sección (que cubre su contenido, sus revisiones del Almacén y sus entradas) y el valor y la revisión de cada clave del Almacén (incluida la semilla).
+- El producto depende solo de: las versiones del protocolo (C5S-AP y Consejo), el nombre y la versión de la aplicación del líder, la versión de cada asesor y el `schema_version` de cada sección, el sello de cada sección (que cubre su contenido, las revisiones y huellas de valor de sus claves del Almacén, y sus entradas) y el valor y la revisión de cada clave del Almacén (incluida la semilla).
 - **La huella de construcción** es `"sha256:"` + el SHA-256 de la forma canónica RFC 8785 del objeto `{"council_fingerprint": "0.2", "c5s_ap": "1.0", "app": {name, version}, "advisors": {advisor_id: version}, "schemas": {sección: schema_version}, "sections": {sección: hash del sello}, "storehouse": {clave: {value, revision}}}`. La misma huella **DEBE** dar el mismo producto.
 - El informe de ejemplo de la sección 11.4 lleva la huella real de [council-recipe.ready.json](council/examples/council-recipe.ready.json) con el líder `example-lead` 0.2.0.
 
@@ -406,20 +407,11 @@ sequenceDiagram
 
 - **No en 0.2:** especialistas de terceros, líderes intermedios, comunicación entre especialistas, ejecución en paralelo, modo persistente, cachés y reanudación automática.
 - **Rechazado:** memoria en el proceso del líder (solo se permite un `request_id` para correlacionar registros); reemplazar una sección fallida por un valor por defecto; correcciones automáticas que eligen un valor; interceptar el Almacén en el líder; una semilla inmutable; puntajes en el enrutamiento; un comando para compactar recetas grandes; la lista de herramientas de MCP como directorio.
-- **Para después:** un SHA-256 de cada ejecutable en el registro; un comando `revise` para los cambios de opinión (mientras tanto, los sellos y `stale` lo cubren); compatibilidad por versión semántica; un `route_log` dentro de la receta para depurar.
+- **Para después:** un SHA-256 de cada ejecutable en el registro; un comando `revise` para los cambios de opinión (mientras tanto, los sellos y `stale` lo cubren); compatibilidad por versión semántica; un `route_log` dentro de la receta para depurar; recetas en YAML (0.2 define solo JSON).
 
 ## Preguntas abiertas
 
-1. **Preguntas compartidas en una tanda:** una respuesta de C5S-AP 1.0 lleva un solo `ask_user`; este borrador envía la tanda como una lista de `ask_user` en `status.data.questions`. ¿Es el lugar correcto?
-2. **`build` del especialista:** el perfil Especialista pide `validate` y `try`; la sección 11 también necesita un `build` de sus secciones. ¿Forma parte del perfil, como se escribe aquí?
-3. **Profundidad de la proyección:** la proyección incluye las secciones de las que una sección toma entradas directamente, no las entradas de estas. ¿Basta?
-4. **Significado de una clave:** el líder compara `type` y `meaning` por igualdad exacta del texto. ¿Hacen falta identificadores estables para los significados?
-5. **Sellos y revisiones:** el sello cubre la revisión de cada clave del Almacén, no su valor; confía en que el intérprete sube la revisión. ¿Debería cubrir también el valor?
-6. **Códigos de salida de especialistas que fallan:** un especialista ausente usa 6 (`retryable: false`) y uno que responde mal dos veces usa 8. ¿Encajan?
-7. **Áreas de los códigos:** el patrón de códigos de C5S-AP 1.0 admite áreas de 2 a 4 letras, por eso el enrutamiento usa `CNC-RTE-*` en lugar de `CNC-ROUTE-*`.
-8. **Formato de la receta:** 0.2 define la receta solo en JSON. ¿Debería admitirse YAML?
-9. **Desempate del orden:** orden de puntos de código de los nombres de sección. ¿Hace falta otro criterio?
-10. **Carpeta temporal:** debe estar en el mismo volumen que `--out`, pero este borrador no fija su nombre.
+Ninguna en esta revisión. Los comentarios y las preguntas nuevas van a los *issues* del repositorio.
 
 ## Anexos
 

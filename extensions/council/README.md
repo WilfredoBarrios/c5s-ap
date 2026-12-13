@@ -21,9 +21,9 @@ python -m venv .venv
 (On Linux or macOS: `.venv/bin/python`.) Expected output:
 
 ```
-seal of examples/seal.ode.json: sha256:d90e57a8b3f559a6d15ce73545b5dca26ef8a5b99f6883f38cea8fdd36e9f34a
-build fingerprint: sha256:8cb40719e71ddb17adcad0bdf57414e2e93cdd10f8e30c1ffaa2e0d76544b566
-8 schemas, 17 examples, 16 specification blocks: OK
+seal of examples/seal.ode.json: sha256:dde97f72d00742ba2e326748b6c42357fa545c396338404a539510cd07c18e03
+build fingerprint: sha256:25e8448014b9f1737016d4f5b2609848cacae44992fc0bc2bc482dcfc7df580f
+8 schemas, 17 examples, 5 negative cases, 16 specification blocks: OK
 ```
 
 After editing an example, `check_examples.py --update` rewrites the computed hashes (seals, projection and fingerprint) and the check must pass again.

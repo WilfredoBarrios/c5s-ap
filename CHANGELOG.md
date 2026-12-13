@@ -10,6 +10,7 @@ Draft 0.2 (experimental, not part of 1.0) rewrites the Council after an external
 - A validation seal (SHA-256 over RFC 8785) that makes dependent sections `stale` by itself; four validation levels, including a trial build.
 - Serial build in a temporary folder, `verified` and `committed`, atomic publication and a report with `fixes_applied`; a reproducible fingerprint; `CNC-` error codes with their exit codes.
 - New: JSON Schemas, examples and `check_examples.py` in `extensions/council/` (MIT).
+- Adjusted: Storehouse key names are identifiers defined by the lead (a specialist declaring an undefined key is `CNC-STO-004`; meaning texts are not compared), and the seal also records a hash of each Storehouse value it used.
 
 ## Council of advisors · draft 0.1 · 2026-12-11
 - Council of advisors, draft 0.1 (experimental, not part of 1.0): `extensions/council-of-advisors.md` (en, es).

@@ -14,7 +14,10 @@
     "points": 51
   },
   "storehouse": {
-    "precision": 1
+    "precision": {
+      "revision": 1,
+      "value_hash": "sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+    }
   },
   "inputs": {}
 }
