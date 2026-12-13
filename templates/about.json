@@ -1,21 +1,22 @@
 {
   "c5s_ap": "1.0",
-  "app": {"name": "your-app-gate", "version": "1.0.0"},
+  "app": {"name": "your-app-advisor", "version": "1.0.0"},
   "command": "about",
   "ok": true,
   "data": {
     "protocol": "C5S-AP",
     "version": "1.0",
-    "summary": "C5S-AP is an open protocol for three-party advisory sessions between a user, an AI agent and a piece of software. The software answers the agent's questions about what it can do (with verified examples), lets it test and validate without side effects, and supplies its own interface terms in the user's language. The agent guides the user with few questions and real options. The skill only teaches the method; the knowledge lives in the software, so it never goes stale.",
+    "summary": "C5S-AP is an open protocol for advisory sessions between a user, an AI agent (the interpreter) and a program's console advisor. The advisor answers with verified knowledge of the installed version and the interface terms in the user's language; the agent asks the user few questions with real options. The user polishes and finishes the result in the program's own interface.",
     "benefits": ["The agent never invents options", "Always matches the installed version", "Works with any agent (CLI or MCP)", "The user learns the software while working"],
     "adopt": "Any software can implement it: see the conformance levels and the step-by-step guide in the specification.",
-    "spec_url": "https://github.com/WilfredoBarrios/c5s-ap",
-    "pattern_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/main/asking-skills.md",
+    "spec_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/v1.0/spec/c5s-ap-1.0.md",
+    "pattern_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/v1.0/asking-skills.md",
     "origin": "Created by Wilfredo Barrios (Coding5s, Guatemala), 2026. CC BY 4.0."
   },
   "error": null,
   "ask_user": null,
-  "user_terms": {"lang": "en", "terms": {}},
-  "next": [],
+  "diagnostics": [],
+  "user_terms": {"lang": "en", "hash": "1f3870be", "terms": {}},
+  "next": null,
   "elapsed_ms": 1
 }

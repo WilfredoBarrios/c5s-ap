@@ -1,8 +1,9 @@
 {
   "mcpServers": {
     "your-app": {
-      "command": "C:\\Path\\To\\your-app-gate.exe",
-      "args": ["mcp"]
+      "command": "C:\\Path\\To\\your-app-advisor.exe",
+      "args": ["mcp"],
+      "env": {"C5S_USER_LANG": "es"}
     }
   }
 }
