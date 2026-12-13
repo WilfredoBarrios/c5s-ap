@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/ask_user.json",
   "title": "C5S-AP 1.0 ask_user",
-  "description": "A decision only the user can make (specification section 4.2). The default, if present, is the id of one option (checked by the contract test).",
+  "description": "A decision only the user can make (specification section 4.2). answer is required. The default, if present, is the id of one option (checked by the contract test).",
   "type": "object",
-  "required": ["id", "question", "options"],
+  "required": ["id", "question", "options", "answer"],
   "properties": {
     "id": {"type": "string", "minLength": 1},
     "question": {"type": "string", "minLength": 1},

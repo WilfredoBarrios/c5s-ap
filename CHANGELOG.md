@@ -4,6 +4,8 @@
 - Council of advisors, draft 0.1 (experimental, not part of 1.0): `extensions/council-of-advisors.md` (en, es).
 
 ## 1.0 · corrected 2026-12-12 (not yet released)
+- Adjustment: `ask_user.answer` is now required (MUST), and the new warning `C5S-LANG-002` says when the requested language is not available.
+
 Version 1.0 incorporates an external technical review, before its archived release. Main changes:
 - Normative language: a Terminology section (RFC 2119 / RFC 8174; DEBE, NO DEBE, DEBERÍA, PUEDE in Spanish), and every example marked as non-normative.
 - The `validate` guarantee: what `validate` accepts, `build` and `sample` build (with a minimal generation rehearsal), and the draft state diagram.

@@ -228,8 +228,8 @@ Non-normative example (the advisor answered `validate`; labels are in the user's
 }
 ```
 
-- **Required fields:** `id`, `question` (English) and `options`: at least 2, each with `id` and `label` (in the user's language) and optionally `effect` (English). **Optional:** `why` (English), `default` (if present, it **MUST** be the `id` of one option), `multiple` (the user may pick several) and `allow_other` (the user may answer outside the options).
-- **`answer`** tells the interpreter how to send the decision back to an advisor that has no memory: `{"via": "draft", "path": "<JSON Pointer>"}` (write the chosen `id` at that place of the draft and call again) or `{"via": "flag", "flag": "--answer <id>=<option id>"}` (repeat the call with that flag). An `ask_user` **SHOULD** carry `answer`.
+- **Required fields:** `id`, `question` (English), `answer` and `options`: at least 2, each with `id` and `label` (in the user's language) and optionally `effect` (English). **Optional:** `why` (English), `default` (if present, it **MUST** be the `id` of one option), `multiple` (the user may pick several) and `allow_other` (the user may answer outside the options).
+- **`answer`** tells the interpreter how to send the decision back to an advisor that has no memory: `{"via": "draft", "path": "<JSON Pointer>"}` (write the chosen `id` at that place of the draft and call again) or `{"via": "flag", "flag": "--answer <id>=<option id>"}` (repeat the call with that flag). Every `ask_user` **MUST** carry `answer`: without it, the interpreter does not know where to put the decision.
 - A response with `ask_user` **MUST** have `ok: false`, exit code 5, and an `error.code` of the form `<APP>-ASK-<NNN>`.
 - The interpreter asks it in its own words, or through *elicitation* (section 3.2).
 - The application **MUST** only ask for what it cannot infer and has no good default for.
@@ -338,6 +338,7 @@ Non-normative example (the `diagnostics` of a failed `validate`):
 |---|---|---|---|
 | `C5S-ENC-001` | error | 1 | The input is not valid UTF-8 (section 3.3) |
 | `C5S-LANG-001` | warning | — | No user language was given; the advisor answers in `en` (section 8) |
+| `C5S-LANG-002` | warning | — | The requested language is not available; the advisor answers in another one (section 8) |
 | `C5S-LIM-001` | error | 1 | The input is larger than `limits.max_input_bytes` |
 | `C5S-LIM-002` | error | 1 | The input is nested deeper than `limits.max_depth` |
 | `C5S-LIM-003` | error | 1 | The request asks for more than `limits.max_sample_rows` |
@@ -478,7 +479,7 @@ Non-normative example:
 - `hello` reports `user_lang: {requested, used}`. `guide` and the wrapper **MUST** say that `--user-lang` goes **in every call**.
 - **The user's language** arrives in `user_terms` (section 4.4) and in each `label`: the names of the interface, functions or fields exactly as the user sees and types them.
 - **Created content** (values, texts, field names the user asks for) is in the user's language. The protocol never leaks into the content.
-- **If the user speaks a language the interface does not have,** the application returns terms in the closest interface language and says so in `user_terms.lang`. The interpreter explains in the user's language and quotes the buttons as they appear.
+- **If the user speaks a language the interface does not have,** the application returns terms in the closest interface language, says so in `user_terms.lang`, and **MUST** add the warning `C5S-LANG-002` (non-normative message: "requested fr; answering in es"). The interpreter explains in the user's language and quotes the buttons as they appear.
 
 ## 9. Confidentiality: what an advisor may say
 
@@ -525,7 +526,7 @@ An application conforms when it passes the **contract test** ([contract-test/](.
 **The reusable contract test checks:**
 1. **Schemas:** every response is valid against [schemas/1.0/](../schemas/1.0/).
 2. **Bytes:** the real output bytes are ASCII-only, and there is exactly one JSON object.
-3. **Language:** every command accepts `--user-lang`; `user_terms.lang` matches the request (with its fallback) or a warning says why; without a language, the warning `C5S-LANG-001` appears.
+3. **Language:** every command accepts `--user-lang`; `user_terms.lang` matches the request (with its fallback) or the warning `C5S-LANG-002` says why; without a language, the warning `C5S-LANG-001` appears.
 4. **Errors:** every `ok: false` carries `exit_code`, equal to the process exit code; `error` is the first error in `diagnostics`; `path` is present when the cause is in the draft.
 5. **`next`:** never suggests `build` or `sample` after a failed `validate`.
 6. **Cards:** every example is verified and written in the current `draft_version`.
@@ -595,7 +596,7 @@ C5S-AP assumes nothing about the domain: it works for a data generator, an image
 - **Kit:** the schemas ([schemas/1.0/](../schemas/1.0/)), a minimal Core advisor in standard-library Python ([examples/minimal-advisor/](../examples/minimal-advisor/)) that also serves as a template for `guide` and `capabilities`, the wrapper templates ([templates/](../templates/)) and the contract test ([contract-test/](../contract-test/)).
 - **Checklist:**
   1. Every response is one ASCII-only JSON object, valid against the schemas.
-  2. Every command accepts `--user-lang`; without it, `C5S-LANG-001`.
+  2. Every command accepts `--user-lang`; without it, `C5S-LANG-001`; with a language it does not have, `C5S-LANG-002`.
   3. `hello` returns the full `user_terms` with `hash`, `limits`, `capabilities_hash` and, at Full, `draft`.
   4. Every error has a specific code, its cause, a concrete fix, `exit_code`, and `path` when the cause is in the draft.
   5. `diagnostics` holds every error and warning; `error` is the first error.

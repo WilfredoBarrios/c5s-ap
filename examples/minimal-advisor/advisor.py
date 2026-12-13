@@ -113,7 +113,12 @@ def resolve(requested):
         raise Fail("TNU-USE-003", f"'{requested}' is not a BCP 47 language tag.", "Use a tag such as es, es-GT or en.", 2)
     parts = requested.lower().split("-")
     chain = ["-".join(parts[:n]) for n in range(len(parts), 0, -1)] + ["en"]
-    return next(tag for tag in chain if tag in TERMS), []
+    used = next(tag for tag in chain if tag in TERMS)
+    if used == "en" and parts[0] != "en":
+        return used, [{"severity": "warning", "code": "C5S-LANG-002",
+                       "message": f"Requested {requested}; answering in {used}.",
+                       "suggestion": "Explain in the user's language and quote buttons as user_terms gives them."}]
+    return used, []
 
 
 def answer(command, args):

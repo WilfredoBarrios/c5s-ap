@@ -228,8 +228,8 @@ Ejemplo no normativo (el asesor respondió a `validate`; las etiquetas van en el
 }
 ```
 
-- **Campos obligatorios:** `id`, `question` (en inglés) y `options`: al menos 2, cada una con `id` y `label` (en el idioma del usuario) y, si se quiere, `effect` (en inglés). **Opcionales:** `why` (en inglés), `default` (si está, **DEBE** ser el `id` de una opción), `multiple` (el usuario puede elegir varias) y `allow_other` (el usuario puede responder fuera de las opciones).
-- **`answer`** le dice al intérprete cómo devolverle la decisión a un asesor sin memoria: `{"via": "draft", "path": "<JSON Pointer>"}` (escribir el `id` elegido en ese lugar del borrador y volver a llamar) o `{"via": "flag", "flag": "--answer <id>=<id de la opción>"}` (repetir la llamada con esa opción). Un `ask_user` **DEBERÍA** traer `answer`.
+- **Campos obligatorios:** `id`, `question` (en inglés), `answer` y `options`: al menos 2, cada una con `id` y `label` (en el idioma del usuario) y, si se quiere, `effect` (en inglés). **Opcionales:** `why` (en inglés), `default` (si está, **DEBE** ser el `id` de una opción), `multiple` (el usuario puede elegir varias) y `allow_other` (el usuario puede responder fuera de las opciones).
+- **`answer`** le dice al intérprete cómo devolverle la decisión a un asesor sin memoria: `{"via": "draft", "path": "<JSON Pointer>"}` (escribir el `id` elegido en ese lugar del borrador y volver a llamar) o `{"via": "flag", "flag": "--answer <id>=<id de la opción>"}` (repetir la llamada con esa opción). Todo `ask_user` **DEBE** traer `answer`: sin él, el intérprete no sabe dónde poner la decisión.
 - Una respuesta con `ask_user` **DEBE** tener `ok: false`, código de salida 5 y un `error.code` de la forma `<APP>-ASK-<NNN>`.
 - El intérprete la hace con sus palabras, o por *elicitation* (sección 3.2).
 - La aplicación **DEBE** pedir solo lo que no puede deducir ni tiene un buen valor por defecto.
@@ -338,6 +338,7 @@ Ejemplo no normativo (los `diagnostics` de un `validate` fallido):
 |---|---|---|---|
 | `C5S-ENC-001` | error | 1 | La entrada no es UTF-8 válido (sección 3.3) |
 | `C5S-LANG-001` | aviso | — | No llegó idioma del usuario; el asesor responde en `en` (sección 8) |
+| `C5S-LANG-002` | aviso | — | El idioma pedido no está disponible; el asesor responde en otro (sección 8) |
 | `C5S-LIM-001` | error | 1 | La entrada es más grande que `limits.max_input_bytes` |
 | `C5S-LIM-002` | error | 1 | La entrada está anidada más hondo que `limits.max_depth` |
 | `C5S-LIM-003` | error | 1 | Se piden más filas que `limits.max_sample_rows` |
@@ -478,7 +479,7 @@ Ejemplo no normativo:
 - `hello` informa `user_lang: {requested, used}`. `guide` y la envoltura **DEBEN** decir que `--user-lang` va **en cada llamada**.
 - **El idioma del usuario** llega en `user_terms` (sección 4.4) y en cada `label`: los nombres de la interfaz, de las funciones o de los campos tal como los ve y escribe.
 - **El contenido que se crea** (valores, textos, nombres de campos que pide el usuario) va en el idioma del usuario. El protocolo nunca se filtra al contenido.
-- **Si el usuario habla un idioma que la interfaz no tiene,** la aplicación da los términos en el idioma de interfaz más cercano y lo dice en `user_terms.lang`. El intérprete explica en el idioma del usuario y cita los botones tal como aparecen.
+- **Si el usuario habla un idioma que la interfaz no tiene,** la aplicación da los términos en el idioma de interfaz más cercano, lo dice en `user_terms.lang` y **DEBE** agregar el aviso `C5S-LANG-002` (mensaje no normativo: «requested fr; answering in es»). El intérprete explica en el idioma del usuario y cita los botones tal como aparecen.
 
 ## 9. Confidencialidad: qué puede decir un asesor
 
@@ -525,7 +526,7 @@ Una aplicación cumple cuando pasa la **prueba de contrato** ([contract-test/](.
 **La prueba de contrato reutilizable comprueba:**
 1. **Esquemas:** toda respuesta es válida contra [schemas/1.0/](../schemas/1.0/).
 2. **Bytes:** los bytes reales de la salida son solo ASCII, y hay exactamente un objeto JSON.
-3. **Idioma:** toda orden acepta `--user-lang`; `user_terms.lang` coincide con lo pedido (con su reserva) o un aviso dice por qué; sin idioma, aparece el aviso `C5S-LANG-001`.
+3. **Idioma:** toda orden acepta `--user-lang`; `user_terms.lang` coincide con lo pedido (con su reserva) o el aviso `C5S-LANG-002` dice por qué; sin idioma, aparece el aviso `C5S-LANG-001`.
 4. **Errores:** todo `ok: false` trae `exit_code`, igual al código de salida del proceso; `error` es el primer error de `diagnostics`; `path` está presente cuando la causa está en el borrador.
 5. **`next`:** nunca sugiere `build` ni `sample` después de un `validate` fallido.
 6. **Fichas:** todo ejemplo está verificado y escrito en la `draft_version` actual.
@@ -595,7 +596,7 @@ C5S-AP no supone nada sobre el dominio: sirve para un generador de datos, un edi
 - **Kit:** los esquemas ([schemas/1.0/](../schemas/1.0/)), un asesor mínimo de nivel Básico en Python con solo la biblioteca estándar ([examples/minimal-advisor/](../examples/minimal-advisor/)) que sirve también de plantilla para `guide` y `capabilities`, las plantillas de envoltura ([templates/](../templates/)) y la prueba de contrato ([contract-test/](../contract-test/)).
 - **Lista de comprobación:**
   1. Cada respuesta es un solo objeto JSON solo ASCII, válido contra los esquemas.
-  2. Toda orden acepta `--user-lang`; sin él, `C5S-LANG-001`.
+  2. Toda orden acepta `--user-lang`; sin él, `C5S-LANG-001`; con un idioma que no tiene, `C5S-LANG-002`.
   3. `hello` devuelve los `user_terms` completos con `hash`, `limits`, `capabilities_hash` y, en Completo, `draft`.
   4. Todo error tiene un código específico, su causa, una corrección concreta, `exit_code`, y `path` cuando la causa está en el borrador.
   5. `diagnostics` reúne todos los errores y avisos; `error` es el primer error.

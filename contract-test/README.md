@@ -7,7 +7,7 @@ A generic, dependency-free contract test for any software that implements **C5S-
 **Always (Core):**
 - Every response is valid against the JSON Schemas in [`schemas/1.0/`](../schemas/1.0/).
 - The real output bytes are ASCII-only, with no BOM, and form exactly one JSON object.
-- Every command accepts `--user-lang`; `user_terms.lang` matches the request (with its BCP 47 fallback) or a warning says why; without a language, the warning `C5S-LANG-001` appears.
+- Every command accepts `--user-lang`; `user_terms.lang` matches the request (with its BCP 47 fallback) or the warning `C5S-LANG-002` says why (it also asks for the private-use language `qaa`); without a language, the warning `C5S-LANG-001` appears.
 - Every `ok: false` carries `error.exit_code`, equal to the process exit code, and `error` is the first error of `diagnostics`.
 - `path` is present when the cause is in the draft.
 - `ask_user.default` is one of its options.

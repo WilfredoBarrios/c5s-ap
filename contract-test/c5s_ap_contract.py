@@ -9,6 +9,7 @@ Use it from a test of any application::
 
 A runner is any function ``runner(argv, env=None) -> (exit_code, stdout)``. ``stdout`` is bytes (the real output
 bytes, so the ASCII check is exact) or text. ``env`` maps variable names to values, or to None to remove them.
+Missing languages must come with ``C5S-LANG-002``, and ``ask_user`` must carry ``answer`` (schema).
 ``subprocess_runner`` runs the advisor as a separate process; ``inprocess_runner`` runs ``main(argv, environ)`` in
 the same process and also fails a command that touches the network or standard input.
 
@@ -179,8 +180,9 @@ class Contract:
         if "--user-lang" in argv and code != 2:
             asked = argv[argv.index("--user-lang") + 1].lower().split("-")
             chain = ["-".join(asked[:n]) for n in range(len(asked), 0, -1)]
-            if lang not in chain and not any(d["severity"] == "warning" for d in env_["diagnostics"]):
-                bad(f"user_terms.lang is {lang}, not the requested {'-'.join(asked)}, and no warning says why")
+            if lang not in chain and "C5S-LANG-002" not in [d["code"] for d in env_["diagnostics"]]:
+                bad(f"user_terms.lang is {lang}, not the requested {'-'.join(asked)}, and there is no "
+                    "C5S-LANG-002 warning (section 8)")
 
     # ── a list of commands of your own ──
     def run(self, cases, env=None) -> dict:
@@ -209,6 +211,7 @@ class Contract:
             env_ = self.call(case, env=no_env)
             if env_ and "C5S-LANG-001" not in [d.get("code") for d in env_.get("diagnostics", [])]:
                 problems.append(f"{' '.join(case)}: no --user-lang and no C5S-LANG-001 warning (section 8)")
+        self.call(["hello", "--user-lang", "qaa"], env=no_env)   # private-use tag: C5S-LANG-002 unless it exists
         for wrong in (["no-such-command"] + lang, ["explain", "no.such.item.c5s"] + lang):
             env_ = self.call(wrong, env=no_env)
             if env_ and env_.get("ok"):
