@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/error.json",
+  "title": "C5S-AP 1.0 error object",
+  "description": "The envelope's error: the first diagnostic with severity error, plus its exit code (specification section 5.1).",
+  "type": "object",
+  "required": ["code", "message", "suggestion", "related", "exit_code"],
+  "properties": {
+    "code": {"$ref": "diagnostic.json#/$defs/code"},
+    "message": {"type": "string", "minLength": 1},
+    "suggestion": {"type": "string", "minLength": 1},
+    "path": {"$ref": "diagnostic.json#/$defs/path_or_null"},
+    "related": {"type": "array", "items": {"type": "string"}},
+    "location": {"$ref": "diagnostic.json#/$defs/location"},
+    "exit_code": {"type": "integer", "minimum": 1, "maximum": 8},
+    "support_id": {"type": "string", "minLength": 1},
+    "retryable": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"exit_code": {"enum": [4, 8]}}, "required": ["exit_code"]},
+      "then": {"required": ["support_id"]}
+    },
+    {
+      "if": {"properties": {"exit_code": {"const": 6}}, "required": ["exit_code"]},
+      "then": {"required": ["retryable"]}
+    },
+    {
+      "if": {"properties": {"exit_code": {"const": 5}}, "required": ["exit_code"]},
+      "then": {"properties": {"code": {"pattern": "-ASK-[0-9]{3}$"}}}
+    }
+  ]
+}

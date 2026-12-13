@@ -1,0 +1,1 @@
+{"severity": "warning", "code": "C5S-LANG-001", "message": "No user language was given; answering in en.", "suggestion": "Pass --user-lang <BCP 47 tag> in every call."}

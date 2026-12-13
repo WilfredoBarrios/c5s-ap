@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/can.json",
+  "title": "C5S-AP 1.0 can data",
+  "description": "The data object of a successful can (specification section 6.6). When the answer is not yes, an alternative is required; when it is partial, how says what is missing.",
+  "type": "object",
+  "required": ["answer", "how", "in_gui"],
+  "properties": {
+    "answer": {"enum": ["yes", "no", "partial"]},
+    "how": {"type": "string", "minLength": 1},
+    "alternative": {"type": "string", "minLength": 1},
+    "in_gui": {"type": "boolean", "description": "True when it can only be done in the interface."}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"answer": {"enum": ["no", "partial"]}}, "required": ["answer"]},
+      "then": {"required": ["alternative"]}
+    }
+  ]
+}

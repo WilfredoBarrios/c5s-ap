@@ -1,0 +1,1 @@
+{"code": "C5S-ENC-001", "message": "The input is not valid UTF-8 (byte 0xE9 at offset 118).", "suggestion": "Save the draft as UTF-8 and pass it with --input <file>.", "path": null, "related": [], "exit_code": 1}

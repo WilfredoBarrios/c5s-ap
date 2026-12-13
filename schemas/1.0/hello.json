@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/hello.json",
+  "title": "C5S-AP 1.0 hello data",
+  "description": "The data object of a successful hello (specification sections 6.1 and 14). Full levels also declare their draft.",
+  "type": "object",
+  "required": ["c5s_ap_supported", "conformance", "first_step", "protocol", "user_lang", "capabilities_hash", "limits"],
+  "properties": {
+    "c5s_ap_supported": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}},
+    "conformance": {"type": "string", "pattern": "^(core|full)(\\+[a-z0-9-]+)*$"},
+    "first_step": {"type": "string", "minLength": 1},
+    "protocol": {
+      "type": "object",
+      "required": ["name", "version", "spec_url"],
+      "properties": {
+        "name": {"const": "C5S-AP"},
+        "version": {"type": "string"},
+        "spec_url": {"type": "string", "pattern": "^https://"}
+      }
+    },
+    "user_lang": {
+      "type": "object",
+      "required": ["requested", "used"],
+      "properties": {
+        "requested": {"type": ["string", "null"]},
+        "used": {"$ref": "#/$defs/lang"}
+      }
+    },
+    "draft": {
+      "type": "object",
+      "required": ["format", "current", "accepted", "deprecated"],
+      "properties": {
+        "format": {"type": "string", "minLength": 1},
+        "current": {"type": "string", "minLength": 1},
+        "accepted": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "deprecated": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "capabilities_hash": {"type": "string", "minLength": 1},
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_input_bytes": {"type": "integer", "minimum": 1},
+        "max_depth": {"type": "integer", "minimum": 1},
+        "max_sample_rows": {"type": "integer", "minimum": 1},
+        "timeout_ms": {"type": "integer", "minimum": 1}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"conformance": {"pattern": "^full"}}, "required": ["conformance"]},
+      "then": {"required": ["draft"]}
+    }
+  ],
+  "$defs": {
+    "lang": {
+      "description": "A BCP 47 language tag.",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    }
+  }
+}

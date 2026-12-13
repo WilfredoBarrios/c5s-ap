@@ -1,0 +1,1 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "validate", "ok": false, "data": null, "error": {"code": "EXA-SHT-004", "message": "x", "suggestion": "y", "path": "sheets[0].column", "related": [], "exit_code": 1}, "ask_user": null, "diagnostics": [], "user_terms": {"lang": "en", "hash": "h", "terms": {}}, "next": ["build"], "elapsed_ms": 1}

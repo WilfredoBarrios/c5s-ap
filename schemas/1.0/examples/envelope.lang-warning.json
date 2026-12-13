@@ -1,0 +1,6 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "capabilities", "ok": true,
+ "data": {"topics": [{"topic": "sheets", "summary": "Sheets, columns and their types.", "items_count": 6}], "hash": "9f2c1a7e"},
+ "error": null, "ask_user": null,
+ "diagnostics": [{"severity": "warning", "code": "C5S-LANG-001", "message": "No user language was given; answering in en.", "suggestion": "Pass --user-lang <BCP 47 tag> in every call."}],
+ "user_terms": {"lang": "en", "hash": "1f3870be", "terms": {}},
+ "next": ["explain"], "elapsed_ms": 9}

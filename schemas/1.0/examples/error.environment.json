@@ -1,0 +1,1 @@
+{"code": "EXA-ENV-001", "message": "There is not enough free disk space to write the output folder.", "suggestion": "Free some space or choose another --out folder, then retry.", "path": null, "related": [], "exit_code": 6, "retryable": true}

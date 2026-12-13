@@ -1,0 +1,1 @@
+{"c5s_ap_supported": ["1.0"], "conformance": "core", "first_step": "guide", "protocol": {"name": "C5S-AP", "version": "1.0", "spec_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/v1.0/spec/c5s-ap-1.0.md"}, "user_lang": {"requested": null, "used": "en"}, "capabilities_hash": "a1b2c3", "limits": {"timeout_ms": 2000}}

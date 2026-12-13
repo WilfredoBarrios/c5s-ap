@@ -1,0 +1,8 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "validate", "ok": false, "data": null,
+ "error": {"code": "EXA-ASK-001", "message": "The draft does not say what the sheet is for, and the choice changes its layout.", "suggestion": "Ask the user the question in ask_user and write the answer at /purpose.", "path": "/purpose", "related": [], "exit_code": 5},
+ "ask_user": {"id": "purpose", "question": "What will the sheet be used for?", "why": "It decides whether a summary page is added.",
+  "options": [{"id": "personal", "label": "Uso personal", "effect": "One sheet, no summary."}, {"id": "team", "label": "Para un equipo", "effect": "One sheet per person plus a summary."}],
+  "default": "personal", "multiple": false, "allow_other": false, "answer": {"via": "draft", "path": "/purpose"}},
+ "diagnostics": [{"severity": "error", "code": "EXA-ASK-001", "message": "The draft does not say what the sheet is for, and the choice changes its layout.", "suggestion": "Ask the user the question in ask_user and write the answer at /purpose.", "path": "/purpose"}],
+ "user_terms": {"lang": "es", "hash": "5d41402a", "terms": {}},
+ "next": ["validate"], "elapsed_ms": 18}

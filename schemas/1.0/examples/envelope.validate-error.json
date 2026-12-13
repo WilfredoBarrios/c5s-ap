@@ -1,0 +1,8 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "validate", "ok": false, "data": null,
+ "error": {"code": "EXA-SHT-004", "message": "The sheet Budget uses column Total, but Budget has no column with that name.", "suggestion": "Use one of: Amount, Tax, Net.", "path": "/sheets/Budget/formulas/0/column", "related": ["explain sheet.formula"], "exit_code": 1},
+ "ask_user": null,
+ "diagnostics": [
+  {"severity": "error", "code": "EXA-SHT-004", "message": "The sheet Budget uses column Total, but Budget has no column with that name.", "suggestion": "Use one of: Amount, Tax, Net.", "path": "/sheets/Budget/formulas/0/column", "related": ["explain sheet.formula"]},
+  {"severity": "warning", "code": "EXA-VER-001", "message": "The draft uses version 1, which is deprecated.", "suggestion": "Write the draft in version 2; see draft format.", "path": "/version", "related": ["draft format"]}],
+ "user_terms": {"lang": "es", "hash": "5d41402a", "terms": {"sheet": "Hoja"}},
+ "next": ["explain", "validate"], "elapsed_ms": 31}

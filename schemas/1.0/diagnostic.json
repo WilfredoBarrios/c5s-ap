@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/diagnostic.json",
+  "title": "C5S-AP 1.0 diagnostic",
+  "description": "One problem or warning in the envelope's diagnostics list (specification section 5.3).",
+  "type": "object",
+  "required": ["severity", "code", "message", "suggestion"],
+  "properties": {
+    "severity": {"enum": ["error", "warning"]},
+    "code": {"$ref": "#/$defs/code"},
+    "message": {"type": "string", "minLength": 1},
+    "suggestion": {"type": "string", "minLength": 1},
+    "path": {"$ref": "#/$defs/path_or_null"},
+    "related": {"type": "array", "items": {"type": "string"}},
+    "location": {"$ref": "#/$defs/location"}
+  },
+  "$defs": {
+    "code": {
+      "description": "<APP>-<AREA>-<NNN>. The prefix C5S is reserved for codes defined by the specification.",
+      "type": "string",
+      "pattern": "^(C5S|[A-Z]{2,4})-[A-Z]{2,4}-[0-9]{3}$"
+    },
+    "path_or_null": {
+      "description": "A JSON Pointer (RFC 6901) into the draft, with the names the interpreter wrote; null when the cause is not in the draft.",
+      "type": ["string", "null"],
+      "pattern": "^(/([^~/]|~[01])*)*$"
+    },
+    "location": {
+      "description": "Optional coordinates in the application's own terms, when they apply.",
+      "type": "object",
+      "properties": {
+        "table": {"type": "string"},
+        "field": {"type": "string"},
+        "row": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

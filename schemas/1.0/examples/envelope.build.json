@@ -1,0 +1,5 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "build", "ok": true,
+ "data": {"written": [{"path": "out/budget.exa", "kind": "draft_file", "bytes": 4210, "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"}], "polish_in_interface": ["Colors and fonts"]},
+ "error": null, "ask_user": null, "diagnostics": [],
+ "user_terms": {"lang": "es", "hash": "5d41402a", "terms": {"open_file": "Abrir archivo"}},
+ "next": ["sample"], "elapsed_ms": 140}

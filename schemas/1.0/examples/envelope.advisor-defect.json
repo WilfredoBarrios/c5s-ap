@@ -1,0 +1,6 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "build", "ok": false, "data": null,
+ "error": {"code": "EXA-BLD-001", "message": "validate accepted this draft, but the build rejected the formula at /sheets/Budget/formulas/0; please report it.", "suggestion": "Report the support_id to the authors and try a simpler formula meanwhile.", "path": "/sheets/Budget/formulas/0", "related": [], "exit_code": 4, "support_id": "EXA-7F3A21"},
+ "ask_user": null,
+ "diagnostics": [{"severity": "error", "code": "EXA-BLD-001", "message": "validate accepted this draft, but the build rejected the formula at /sheets/Budget/formulas/0; please report it.", "suggestion": "Report the support_id to the authors and try a simpler formula meanwhile.", "path": "/sheets/Budget/formulas/0"}],
+ "user_terms": {"lang": "en", "hash": "1f3870be", "terms": {}},
+ "next": ["validate"], "elapsed_ms": 210}

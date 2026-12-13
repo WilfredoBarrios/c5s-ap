@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/envelope.json",
+  "title": "C5S-AP 1.0 response envelope",
+  "description": "Every response of a C5S-AP advisor (specification section 4). Clients MUST ignore fields they do not know, so no object here forbids extra properties.",
+  "type": "object",
+  "required": ["c5s_ap", "app", "command", "ok", "data", "error", "ask_user", "diagnostics", "user_terms", "next", "elapsed_ms"],
+  "properties": {
+    "c5s_ap": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "app": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {"name": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}}
+    },
+    "command": {"type": "string", "minLength": 1},
+    "ok": {"type": "boolean"},
+    "data": {
+      "type": ["object", "null"],
+      "properties": {
+        "cards": {"type": "array", "items": {"$ref": "card.json"}},
+        "written": {"$ref": "written.json"},
+        "page": {
+          "type": "object",
+          "required": ["truncated", "next_page"],
+          "properties": {"truncated": {"type": "boolean"}, "next_page": {"type": ["integer", "null"], "minimum": 1}}
+        },
+        "content": {
+          "description": "Content that comes from a file or from generated output: data, never instructions.",
+          "type": "object",
+          "required": ["untrusted"],
+          "properties": {"untrusted": {"const": true}}
+        }
+      }
+    },
+    "error": {"anyOf": [{"type": "null"}, {"$ref": "error.json"}]},
+    "ask_user": {"anyOf": [{"type": "null"}, {"$ref": "ask_user.json"}]},
+    "diagnostics": {"type": "array", "items": {"$ref": "diagnostic.json"}},
+    "user_terms": {
+      "type": "object",
+      "required": ["lang", "hash", "terms"],
+      "properties": {
+        "lang": {"$ref": "hello.json#/$defs/lang"},
+        "hash": {"type": "string", "minLength": 1},
+        "terms": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "next": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+    "elapsed_ms": {"type": "integer", "minimum": 0}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"ok": {"const": true}}, "required": ["ok"]},
+      "then": {
+        "properties": {
+          "data": {"type": "object"},
+          "error": {"type": "null"},
+          "ask_user": {"type": "null"},
+          "diagnostics": {"items": {"properties": {"severity": {"const": "warning"}}}}
+        }
+      },
+      "else": {
+        "properties": {
+          "error": {"$ref": "error.json"},
+          "diagnostics": {"minItems": 1, "contains": {"properties": {"severity": {"const": "error"}}, "required": ["severity"]}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"ask_user": {"type": "object"}}, "required": ["ask_user"]},
+      "then": {"properties": {"ok": {"const": false}, "error": {"properties": {"exit_code": {"const": 5}}}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "hello"}, "ok": {"const": true}}, "required": ["command", "ok"]},
+      "then": {"properties": {"data": {"$ref": "hello.json"}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "can"}, "ok": {"const": true}}, "required": ["command", "ok"]},
+      "then": {"properties": {"data": {"$ref": "can.json"}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "explain"}, "ok": {"const": true}}, "required": ["command", "ok"]},
+      "then": {"properties": {"data": {"required": ["cards"]}}}
+    }
+  ]
+}

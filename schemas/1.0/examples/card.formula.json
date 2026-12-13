@@ -1,0 +1,6 @@
+{"item": "sheet.formula", "kind": "element", "title": "Column formula", "summary": "Computes a column from other columns of the same sheet.",
+ "options": [{"name": "if_empty", "type": "number|empty", "default": 0}],
+ "rules": ["Only columns of the same sheet can be used."], "laws": ["The same draft always gives the same values."],
+ "example": {"draft": {"version": "2", "sheets": {"Budget": {"columns": ["Amount", "Tax", "Net"], "formulas": [{"column": "Net", "expr": "Amount - Tax"}]}}}, "draft_version": "2", "result_excerpt": "Net = 90.00 when Amount = 100.00 and Tax = 10.00", "verified": true},
+ "common_errors": [{"code": "EXA-SHT-004", "fix": "Use a column that exists in the same sheet."}],
+ "related": ["sheet.column"], "ui": {"where": "Sheet > Column > Formula", "labels": {"es": "Fórmula"}}}

@@ -1,0 +1,5 @@
+{"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "sample", "ok": true,
+ "data": {"content": {"untrusted": true, "rows": [["Rent", "800.00"], ["Food", "310.50"]]}, "page": {"truncated": true, "next_page": 2}},
+ "error": null, "ask_user": null, "diagnostics": [],
+ "user_terms": {"lang": "en", "hash": "1f3870be", "terms": {}},
+ "next": ["build"], "elapsed_ms": 75}

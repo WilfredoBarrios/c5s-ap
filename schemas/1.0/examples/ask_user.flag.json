@@ -1,0 +1,1 @@
+{"id": "size", "question": "How many sheets should the workbook have?", "options": [{"id": "one", "label": "Una"}, {"id": "per_month", "label": "Una por mes", "effect": "Twelve sheets plus a summary."}], "allow_other": true, "answer": {"via": "flag", "flag": "--answer size=<option id>"}}
