@@ -9,7 +9,9 @@ Use it from a test of any application::
 
 A runner is any function ``runner(argv, env=None) -> (exit_code, stdout)``. ``stdout`` is bytes (the real output
 bytes, so the ASCII check is exact) or text. ``env`` maps variable names to values, or to None to remove them.
-Missing languages must come with ``C5S-LANG-002``, and ``ask_user`` must carry ``answer`` (schema).
+Missing languages must come with ``C5S-LANG-002``, and ``ask_user`` must carry ``answer`` (schema). If ``hello``
+reports ``ui_lang`` (the optional ``--ui-lang`` of section 8), ``user_terms.lang`` must follow the interface language:
+the ``--ui-lang`` of the call, else the one ``hello`` read from the application's settings (or ``C5S-LANG-003``).
 ``subprocess_runner`` runs the advisor as a separate process; ``inprocess_runner`` runs ``main(argv, environ)`` in
 the same process and also fails a command that touches the network or standard input.
 
@@ -107,6 +109,7 @@ class Contract:
         self.checker = _load_checker(Path(schemas_dir))
         self.schemas = self.checker.load_schemas(schemas_dir)
         self.draft_version = None
+        self.ui_default = None          # the interface language hello read from the app settings (section 8)
         self.report = {"cases": 0, "problems": [], "warnings": [], "max_bytes": 0, "p95_ms": {}}
 
     # ── one call ──
@@ -177,10 +180,26 @@ class Contract:
                 bad(f"card {card['item']}: draft_version {card['example']['draft_version']} is not the current "
                     f"{self.draft_version}")
         lang = env_["user_terms"]["lang"].lower()
-        if "--user-lang" in argv and code != 2:
+        codes = [d["code"] for d in env_["diagnostics"]]
+        ui = ((env_["data"] or {}).get("ui_lang") if command == "hello" and env_["ok"] else None)
+        if ui is not None and lang != str(ui.get("used", "")).lower():
+            bad(f"user_terms.lang is {lang}, but hello.data.ui_lang.used is {ui.get('used')} (section 8)")
+        if code == 2:
+            return
+        if "--ui-lang" in argv:
+            asked = argv[argv.index("--ui-lang") + 1].lower().split("-")
+            chain = ["-".join(asked[:n]) for n in range(len(asked), 0, -1)]
+            if lang not in chain and "C5S-LANG-003" not in codes and "C5S-LANG-002" not in codes:
+                bad(f"user_terms.lang is {lang}, not the requested interface language {'-'.join(asked)}, and there "
+                    "is no C5S-LANG-003 warning (section 8)")
+        elif self.ui_default and ui is None:
+            if lang != self.ui_default:
+                bad(f"user_terms.lang is {lang}, but hello read the interface language {self.ui_default} from the "
+                    "application's settings (section 8)")
+        elif "--user-lang" in argv and ui is None:
             asked = argv[argv.index("--user-lang") + 1].lower().split("-")
             chain = ["-".join(asked[:n]) for n in range(len(asked), 0, -1)]
-            if lang not in chain and "C5S-LANG-002" not in [d["code"] for d in env_["diagnostics"]]:
+            if lang not in chain and "C5S-LANG-002" not in codes:
                 bad(f"user_terms.lang is {lang}, not the requested {'-'.join(asked)}, and there is no "
                     "C5S-LANG-002 warning (section 8)")
 
@@ -203,6 +222,9 @@ class Contract:
         hello = self.call(["hello"] + lang, env=no_env) or {}
         data = hello.get("data") or {}
         self.draft_version = (data.get("draft") or {}).get("current")
+        ui = data.get("ui_lang")
+        if isinstance(ui, dict) and ui.get("source") == "app_settings":
+            self.ui_default = str(ui.get("used", "")).lower() or None
         level = data.get("conformance", "core")
         cases = [["hello"], ["about"], ["guide"], ["capabilities"], ["explain"] + list(items)]
         cases += [["explain", item] for item in items] + [list(c) for c in extra_cases]
@@ -212,6 +234,8 @@ class Contract:
             if env_ and "C5S-LANG-001" not in [d.get("code") for d in env_.get("diagnostics", [])]:
                 problems.append(f"{' '.join(case)}: no --user-lang and no C5S-LANG-001 warning (section 8)")
         self.call(["hello", "--user-lang", "qaa"], env=no_env)   # private-use tag: C5S-LANG-002 unless it exists
+        if isinstance(ui, dict):                        # the optional --ui-lang (section 8)
+            self._ui_lang(items, lang, no_env)
         for wrong in (["no-such-command"] + lang, ["explain", "no.such.item.c5s"] + lang):
             env_ = self.call(wrong, env=no_env)
             if env_ and env_.get("ok"):
@@ -224,6 +248,28 @@ class Contract:
         if level.startswith("full"):
             self._full(items, lang, seeded_draft, bad_draft)
         return self.report
+
+    def _ui_lang(self, items, lang, no_env):
+        """The interface language: another one than the conversation, and one that does not exist."""
+        problems = self.report["problems"]
+        other = "en" if self.user_lang.lower().split("-")[0] != "en" else "es"
+        for case in (["hello"], ["explain"] + list(items[:1])):
+            env_ = self.call(case + lang + ["--ui-lang", other], env=no_env)
+            if not env_:
+                continue
+            if case == ["hello"]:
+                ui = (env_.get("data") or {}).get("ui_lang") or {}
+                if ui.get("source") != "argument" or (ui.get("requested") or "").lower() != other:
+                    problems.append(f"hello --ui-lang {other}: ui_lang does not report it as the argument "
+                                    "(section 8)")
+                if ((env_.get("data") or {}).get("user_lang") or {}).get("used", "").lower().split("-")[0] != \
+                        self.user_lang.lower().split("-")[0]:
+                    problems.append("--ui-lang changed user_lang: --user-lang is still the conversation (section 8)")
+        env_ = self.call(["hello"] + lang + ["--ui-lang", "qaa"], env=no_env)
+        if env_ and env_.get("ok") and "C5S-LANG-003" not in [d["code"] for d in env_["diagnostics"]] and \
+                env_["user_terms"]["lang"].lower() != "qaa":
+            problems.append("hello --ui-lang qaa: no C5S-LANG-003 warning for an interface language it does not "
+                            "have (section 8)")
 
     def _timing(self, *cases):
         for case in [c for c in cases if c]:
@@ -245,12 +291,12 @@ class Contract:
                 if not checked.get("ok"):
                     problems.append(f"card example {n} does not pass validate (section 6.6)")
                     continue
-                for command in ("build", "sample"):
+                for command in ("build", "sample", "preview"):
                     out = Path(tmp) / f"out{n}-{command}"
                     argv = [command, "--input", str(path), "--out", str(out)] + lang
                     done = self.call(argv, expect_draft_path=True) or {}
-                    if command == "sample" and (done.get("error") or {}).get("exit_code") == 2:
-                        continue                         # sample is a SHOULD at Full
+                    if command != "build" and (done.get("error") or {}).get("exit_code") == 2:
+                        continue                         # sample is a SHOULD and preview a MAY at Full
                     if not done.get("ok"):
                         problems.append(f"card example {n}: validate accepted it, but {command} failed (section 6.5)")
                         continue

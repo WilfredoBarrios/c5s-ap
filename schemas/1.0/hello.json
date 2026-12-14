@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/hello.json",
   "title": "C5S-AP 1.0 hello data",
-  "description": "The data object of a successful hello (specification sections 6.1 and 14). Full levels also declare their draft.",
+  "description": "The data object of a successful hello (specification sections 6.1, 8 and 14). Full levels also declare their draft; advisors that accept --ui-lang report ui_lang.",
   "type": "object",
   "required": ["c5s_ap_supported", "conformance", "first_step", "protocol", "user_lang", "capabilities_hash", "limits"],
   "properties": {
@@ -24,6 +24,16 @@
       "properties": {
         "requested": {"type": ["string", "null"]},
         "used": {"$ref": "#/$defs/lang"}
+      }
+    },
+    "ui_lang": {
+      "description": "Optional (section 8): the language of user_terms, which follow the interface the user sees.",
+      "type": "object",
+      "required": ["requested", "used", "source"],
+      "properties": {
+        "requested": {"type": ["string", "null"]},
+        "used": {"$ref": "#/$defs/lang"},
+        "source": {"enum": ["argument", "app_settings", "user_lang"]}
       }
     },
     "draft": {

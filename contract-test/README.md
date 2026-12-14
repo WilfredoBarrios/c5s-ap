@@ -8,6 +8,7 @@ A generic, dependency-free contract test for any software that implements **C5S-
 - Every response is valid against the JSON Schemas in [`schemas/1.0/`](../schemas/1.0/).
 - The real output bytes are ASCII-only, with no BOM, and form exactly one JSON object.
 - Every command accepts `--user-lang`; `user_terms.lang` matches the request (with its BCP 47 fallback) or the warning `C5S-LANG-002` says why (it also asks for the private-use language `qaa`); without a language, the warning `C5S-LANG-001` appears.
+- If `hello` reports `ui_lang` (the optional `--ui-lang` of section 8): `user_terms.lang` equals `ui_lang.used`; with `--ui-lang` it follows that language while `user_lang` stays the conversation; an interface language it does not have brings `C5S-LANG-003`; and when `hello` read the language from the application's settings, the other responses follow it.
 - Every `ok: false` carries `error.exit_code`, equal to the process exit code, and `error` is the first error of `diagnostics`.
 - `path` is present when the cause is in the draft.
 - `ask_user.default` is one of its options.
@@ -20,8 +21,8 @@ A generic, dependency-free contract test for any software that implements **C5S-
 - SHOULD (reported as warnings): about 8 KiB per normal response, and a p95 of 300 ms or less for `hello` and `explain`.
 
 **When `hello` declares `full`:**
-- Everything valid builds: every card draft that passes `validate` also passes `build` and `sample` (if `sample` exists), and `data.written` matches the files (bytes and SHA-256).
-- Writing again over existing files without `--overwrite` exits with 7.
+- Everything valid builds: every card draft that passes `validate` also passes `build`, `sample` and `preview` (each one if it exists), and `data.written` matches the files (bytes and SHA-256).
+- Writing again over existing files without `--overwrite` exits with 7, for `build`, `sample` and `preview`.
 - A seeded draft (with a fictitious secret) never gets the secret back in `validate` or `try`.
 - A draft that must fail is rejected, with its `path`.
 

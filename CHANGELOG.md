@@ -17,6 +17,10 @@ Draft 0.2 (experimental, not part of 1.0) rewrites the Council after an external
 
 ## 1.0 · corrected 2026-12-12 (not yet released)
 - Adjustment: `ask_user.answer` is now required (MUST), and the new warning `C5S-LANG-002` says when the requested language is not available.
+- Clarifications before the release:
+  - `user_terms` follow the interface the user sees, not the conversation. Optional `--ui-lang <tag>` in every command; without it, the advisor MAY read the language configured in its own application, and otherwise uses `--user-lang`. `hello.data.ui_lang: {requested, used, source}` (optional in the `hello` schema) and the new warning `C5S-LANG-003`. An advisor without `--ui-lang` is still conformant.
+  - `hello` returns the full dictionary of the terms the advisor uses in its responses, not every string of the interface.
+  - The contract test checks `--ui-lang` when `hello` reports `ui_lang`, and exit code 7 also for `preview`. The minimal advisor accepts `--ui-lang`.
 
 Version 1.0 incorporates an external technical review, before its archived release. Main changes:
 - Normative language: a Terminology section (RFC 2119 / RFC 8174; DEBE, NO DEBE, DEBERÍA, PUEDE in Spanish), and every example marked as non-normative.

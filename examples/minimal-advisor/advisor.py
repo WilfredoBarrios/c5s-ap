@@ -1,6 +1,8 @@
 """A minimal C5S-AP 1.0 advisor, Core level, for a fictitious unit converter called "Tiny Units".
 
-Commands: hello, about, guide, capabilities, explain. Every command accepts --user-lang <BCP 47 tag>.
+Commands: hello, about, guide, capabilities, explain. Every command accepts --user-lang <BCP 47 tag> (the
+conversation) and the optional --ui-lang <BCP 47 tag> (the language of the user's screen, for user_terms). This
+example has no installed application to read a setting from, so without --ui-lang its user_terms follow --user-lang.
 Standard library only. License: MIT (see LICENSE). Copyright (c) 2026 Wilfredo Barrios / Coding5s.
 """
 import hashlib
@@ -58,7 +60,8 @@ TOPICS = [{"topic": "units", "summary": "Unit groups and their units: length and
 GUIDE = {
     "cycle": "hello, guide, capabilities, explain. This advisor is Core: it teaches; the user converts in the interface.",
     "golden_rule": "Never tell the user about a unit, option or button that explain did not confirm.",
-    "every_call": "Pass --user-lang <BCP 47 tag> in every call; the advisor does not remember it.",
+    "every_call": "Pass --user-lang <BCP 47 tag> in every call; the advisor does not remember it. If the user's "
+                  "screen is in another language, also pass --ui-lang <tag>: user_terms follow the screen.",
     "with_user": ["Answer in the user's language and quote buttons exactly as user_terms gives them.",
                   "Ask at most one question, with the real options; never ask what you can infer."],
     "leave_to_interface": "The conversion itself: the user types the value and presses Convert.",
@@ -89,19 +92,21 @@ class Fail(Exception):
 
 
 def parse(argv):
-    """(command, positional arguments, requested language or None)."""
-    command, rest, lang = (argv[0] if argv else ""), [], None
+    """(command, positional arguments, requested language or None, requested interface language or None)."""
+    command, rest, lang, ui = (argv[0] if argv else ""), [], None, None
     i = 1
     while i < len(argv):
         if argv[i] == "--user-lang" and i + 1 < len(argv):
             lang, i = argv[i + 1], i + 2
+        elif argv[i] == "--ui-lang" and i + 1 < len(argv):
+            ui, i = argv[i + 1], i + 2
         elif argv[i].startswith("--"):
             raise Fail("TNU-USE-002", f"Unknown option '{argv[i]}'.", "Run guide to see how each command is called.", 2,
                        ["guide"])
         else:
             rest.append(argv[i])
             i += 1
-    return command, rest, lang
+    return command, rest, lang, ui
 
 
 def resolve(requested):
@@ -119,6 +124,23 @@ def resolve(requested):
                        "message": f"Requested {requested}; answering in {used}.",
                        "suggestion": "Explain in the user's language and quote buttons as user_terms gives them."}]
     return used, []
+
+
+def resolve_ui(requested, user_lang):
+    """The language of user_terms (section 8): --ui-lang, else the conversation. (lang, ui_lang, warnings)."""
+    if requested is None:
+        return user_lang, {"requested": None, "used": user_lang, "source": "user_lang"}, []
+    if not LANG_TAG.match(requested):
+        raise Fail("TNU-USE-003", f"'{requested}' is not a BCP 47 language tag.", "Use a tag such as es, es-GT or en.", 2)
+    parts = requested.lower().split("-")
+    chain = ["-".join(parts[:n]) for n in range(len(parts), 0, -1)]
+    used = next((tag for tag in chain if tag in TERMS), None)
+    if used is None:
+        return user_lang, {"requested": requested, "used": user_lang, "source": "user_lang"}, [
+            {"severity": "warning", "code": "C5S-LANG-003",
+             "message": f"Tiny Units has no {requested} interface; user_terms are in {user_lang}.",
+             "suggestion": "Pass --ui-lang en or es (the language of the Tiny Units screen), or leave it out."}]
+    return used, {"requested": requested, "used": used, "source": "argument"}, []
 
 
 def answer(command, args):
@@ -153,13 +175,16 @@ def main(argv, environ=os.environ):
     env = {"c5s_ap": "1.0", "app": APP, "command": command, "ok": True, "data": None, "error": None,
            "ask_user": None, "diagnostics": diagnostics, "user_terms": None, "next": None, "elapsed_ms": 0}
     try:
-        command, args, requested = parse(argv)
+        command, args, requested, ui_requested = parse(argv)
         requested = requested if requested is not None else environ.get("C5S_USER_LANG") or None
-        lang, warnings = resolve(requested)
+        user_lang, warnings = resolve(requested)
+        diagnostics += warnings
+        lang, ui_lang, warnings = resolve_ui(ui_requested, user_lang)
         diagnostics += warnings
         env["data"], cited, env["next"] = answer(command, args)
         if command == "hello":
-            env["data"]["user_lang"] = {"requested": requested, "used": lang}
+            env["data"]["user_lang"] = {"requested": requested, "used": user_lang}
+            env["data"]["ui_lang"] = ui_lang
     except Fail as fail:
         env.update(ok=False, data=None, error=fail.error, next=fail.error["related"][:1] or None)
     except Exception:                                   # noqa: BLE001 - nothing internal comes out

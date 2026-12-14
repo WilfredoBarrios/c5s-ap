@@ -193,7 +193,7 @@ Ejemplo no normativo:
 | `error` | siempre | `null` cuando `ok` es `true`; si no, el objeto de error (sección 5.1) |
 | `ask_user` | siempre | `null`, o una decisión que solo el usuario puede tomar (sección 4.2) |
 | `diagnostics` | siempre | Todos los errores y avisos de esta respuesta, quizá ninguno (sección 5.3) |
-| `user_terms` | siempre | `{lang, hash, terms}`: los términos de la interfaz en el idioma del usuario (sección 4.4) |
+| `user_terms` | siempre | `{lang, hash, terms}`: los términos de la interfaz en el idioma de la interfaz que ve el usuario (secciones 4.4 y 8) |
 | `next` | siempre | `null`, o los nombres de las órdenes que tienen sentido después (sección 4.3) |
 | `elapsed_ms` | siempre | Tiempo de respuesta, en milisegundos |
 
@@ -241,7 +241,8 @@ Ejemplo no normativo (el asesor respondió a `validate`; las etiquetas van en el
 
 ### 4.4 `user_terms`
 - `user_terms` es `{lang, hash, terms}`: la etiqueta del idioma usado (sección 8), un hash del diccionario completo de ese idioma y los términos como `{clave: texto}`, escritos exactamente como los muestra la interfaz.
-- **`hello` DEBE devolver el diccionario completo** del idioma usado, con su `hash`. El intérprete lo guarda durante la sesión.
+- **`user_terms` siguen la interfaz que ve el usuario,** no la conversación: los nombres de botones y menús tienen que coincidir con su pantalla. La sección 8 dice cómo encuentra el asesor ese idioma (`--ui-lang`).
+- **`hello` DEBE devolver el diccionario completo de los términos que el asesor usa en sus respuestas** (no todas las cadenas de la interfaz) en el idioma usado, con su `hash`. El intérprete lo guarda durante la sesión.
 - **Toda otra respuesta DEBE traer** `lang`, `hash` y **solo los términos que cita** (quizá ninguno). Si el `hash` no coincide con el que devolvió `hello`, el intérprete **DEBERÍA** volver a llamar a `hello`.
 - El `hash` es una cadena opaca: cambia cada vez que cambia el diccionario de ese idioma.
 
@@ -339,6 +340,7 @@ Ejemplo no normativo (los `diagnostics` de un `validate` fallido):
 | `C5S-ENC-001` | error | 1 | La entrada no es UTF-8 válido (sección 3.3) |
 | `C5S-LANG-001` | aviso | — | No llegó idioma del usuario; el asesor responde en `en` (sección 8) |
 | `C5S-LANG-002` | aviso | — | El idioma pedido no está disponible; el asesor responde en otro (sección 8) |
+| `C5S-LANG-003` | aviso | — | El idioma de interfaz pedido (`--ui-lang`) no está disponible; `user_terms` usan otro (sección 8) |
 | `C5S-LIM-001` | error | 1 | La entrada es más grande que `limits.max_input_bytes` |
 | `C5S-LIM-002` | error | 1 | La entrada está anidada más hondo que `limits.max_depth` |
 | `C5S-LIM-003` | error | 1 | Se piden más filas que `limits.max_sample_rows` |
@@ -350,7 +352,7 @@ Ejemplo no normativo (los `diagnostics` de un `validate` fallido):
 
 | Orden | Nivel | Para qué | `data` |
 |---|---|---|---|
-| `hello` | Básico | Saludo y primer paso | [schemas/1.0/hello.json](../schemas/1.0/hello.json): `c5s_ap_supported`, `conformance`, `first_step`, `protocol: {name, version, spec_url}`, `user_lang: {requested, used}`, `capabilities_hash`, `limits` y, en Completo, `draft` (sección 14) |
+| `hello` | Básico | Saludo y primer paso | [schemas/1.0/hello.json](../schemas/1.0/hello.json): `c5s_ap_supported`, `conformance`, `first_step`, `protocol: {name, version, spec_url}`, `user_lang: {requested, used}`, `capabilities_hash`, `limits`, en Completo, `draft` (sección 14) y, si el asesor acepta `--ui-lang`, `ui_lang: {requested, used, source}` (sección 8) |
 | `about` | Básico | Qué es C5S-AP, para cuando el usuario pregunta cómo funciona esto (sección 16) | explicación corta, beneficios, cómo adoptarlo y `spec_url` |
 | `guide [--topic t]` | Básico | El método para trabajar con esta aplicación | secciones: el ciclo, la regla de oro, cómo conversar con el usuario, qué dejar para la interfaz, errores típicos de agentes (sección 6.6) |
 | `capabilities` | Básico | El mapa: los temas, una línea cada uno | `topics: [{topic, summary, items_count}]` y el `hash` del mapa |
@@ -363,7 +365,7 @@ Ejemplo no normativo (los `diagnostics` de un `validate` fallido):
 | `draft format` | Completo | Cómo se escribe un borrador | el formato, su versión actual y sus reglas |
 | `draft example --topic t` | Completo | Un borrador verificado de un tema | un borrador completo en la versión actual |
 
-Toda orden acepta `--user-lang` (sección 8). Ejemplo no normativo de un `hello` exitoso en el nivel Completo:
+Toda orden acepta `--user-lang` y, de forma opcional, `--ui-lang` (sección 8). Ejemplo no normativo de un `hello` exitoso en el nivel Completo:
 
 <!-- schema: envelope -->
 ```json
@@ -378,6 +380,7 @@ Toda orden acepta `--user-lang` (sección 8). Ejemplo no normativo de un `hello`
     "first_step": "guide",
     "protocol": {"name": "C5S-AP", "version": "1.0", "spec_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/v1.0/spec/c5s-ap-1.0.md"},
     "user_lang": {"requested": "es-GT", "used": "es"},
+    "ui_lang": {"requested": null, "used": "es", "source": "app_settings"},
     "draft": {"format": "example-draft", "current": "2", "accepted": ["1", "2"], "deprecated": ["1"]},
     "capabilities_hash": "9f2c1a7e",
     "limits": {"max_input_bytes": 1048576, "max_depth": 32, "max_sample_rows": 20, "timeout_ms": 10000}
@@ -477,7 +480,15 @@ Ejemplo no normativo:
 - Si no recibe ninguno, el asesor **DEBE** responder en `en` y agregar el aviso **`C5S-LANG-001`** en `diagnostics`.
 - El asesor **NO DEBE** recordar el idioma entre llamadas.
 - `hello` informa `user_lang: {requested, used}`. `guide` y la envoltura **DEBEN** decir que `--user-lang` va **en cada llamada**.
-- **El idioma del usuario** llega en `user_terms` (sección 4.4) y en cada `label`: los nombres de la interfaz, de las funciones o de los campos tal como los ve y escribe.
+- **El idioma de la interfaz** (opcional en la 1.0). El usuario puede conversar en un idioma y ver la interfaz en otro, así que `user_terms` (sección 4.4) van en el idioma de la interfaz que ve el usuario:
+  - Toda orden **PUEDE** aceptar `--ui-lang <etiqueta>`, una etiqueta BCP 47: el idioma de la pantalla del usuario. Se resuelve con la misma cadena de reserva.
+  - Sin `--ui-lang`, el asesor **PUEDE** leer el idioma configurado en **su propia aplicación instalada**. Es una excepción declarada y acotada a «lee solo lo que recibe» (sección 10): solo ese ajuste, sin escribir nada, y nada fuera de la configuración de su aplicación.
+  - Si no tiene ninguno de los dos, `user_terms` usan el idioma resuelto de `--user-lang`.
+  - `--user-lang` sigue siendo el idioma de la conversación: `ask_user.options[].label` y los textos para el usuario.
+  - Un asesor que acepta `--ui-lang` **DEBE** informar `ui_lang: {requested, used, source}` en `hello.data`, junto a `user_lang`; `source` es `argument`, `app_settings` o `user_lang`.
+  - Si el idioma de interfaz pedido no está disponible, el asesor usa el más cercano y **DEBE** agregar el aviso `C5S-LANG-003`. No hay códigos de salida nuevos.
+  - Un asesor sin `--ui-lang` sigue siendo conforme con la 1.0: sus `user_terms` siguen a `--user-lang`, como antes.
+- **Los términos de la interfaz** llegan en `user_terms` y en cada `label`: los nombres de la interfaz, de las funciones o de los campos tal como los ve y escribe el usuario.
 - **El contenido que se crea** (valores, textos, nombres de campos que pide el usuario) va en el idioma del usuario. El protocolo nunca se filtra al contenido.
 - **Si el usuario habla un idioma que la interfaz no tiene,** la aplicación da los términos en el idioma de interfaz más cercano, lo dice en `user_terms.lang` y **DEBE** agregar el aviso `C5S-LANG-002` (mensaje no normativo: «requested fr; answering in es»). El intérprete explica en el idioma del usuario y cita los botones tal como aparecen.
 
@@ -512,7 +523,7 @@ Ejemplo no normativo:
 ### 10.1 Modelo de amenaza
 - **Qué se protege:** los archivos y datos del usuario; el interior de la aplicación (sección 9); la integridad de la sesión (el intérprete solo actúa sobre lo que confirmó el asesor y decidió el usuario).
 - **En qué no se confía:** el borrador; los archivos que recibe el asesor; el contenido de las muestras; y el propio intérprete, que puede ser desviado por texto escondido en un archivo (inyección de instrucciones).
-- **Qué garantiza el asesor:** lee solo lo que recibe; escribe solo dentro de `--out`, de forma atómica y nunca sobre archivos existentes sin `--overwrite`; no usa la red; aplica sus límites declarados; nunca revela su interior; y marca el contenido de archivos como `untrusted`.
+- **Qué garantiza el asesor:** lee solo lo que recibe (y, de forma opcional, el idioma de interfaz configurado en su propia aplicación, sección 8); escribe solo dentro de `--out`, de forma atómica y nunca sobre archivos existentes sin `--overwrite`; no usa la red; aplica sus límites declarados; nunca revela su interior; y marca el contenido de archivos como `untrusted`.
 - **Fuera de alcance:** un ejecutable del asesor modificado, un sistema operativo comprometido y lo que haga la interfaz después de que el usuario abre el borrador.
 
 ## 11. Adopciones conocidas
@@ -596,8 +607,8 @@ C5S-AP no supone nada sobre el dominio: sirve para un generador de datos, un edi
 - **Kit:** los esquemas ([schemas/1.0/](../schemas/1.0/)), un asesor mínimo de nivel Básico en Python con solo la biblioteca estándar ([examples/minimal-advisor/](../examples/minimal-advisor/)) que sirve también de plantilla para `guide` y `capabilities`, las plantillas de envoltura ([templates/](../templates/)) y la prueba de contrato ([contract-test/](../contract-test/)).
 - **Lista de comprobación:**
   1. Cada respuesta es un solo objeto JSON solo ASCII, válido contra los esquemas.
-  2. Toda orden acepta `--user-lang`; sin él, `C5S-LANG-001`; con un idioma que no tiene, `C5S-LANG-002`.
-  3. `hello` devuelve los `user_terms` completos con `hash`, `limits`, `capabilities_hash` y, en Completo, `draft`.
+  2. Toda orden acepta `--user-lang`; sin él, `C5S-LANG-001`; con un idioma que no tiene, `C5S-LANG-002`. Si acepta `--ui-lang`, `user_terms.lang` lo sigue y `hello` informa `ui_lang`.
+  3. `hello` devuelve los `user_terms` completos (los términos que el asesor usa) con `hash`, `limits`, `capabilities_hash` y, en Completo, `draft`.
   4. Todo error tiene un código específico, su causa, una corrección concreta, `exit_code`, y `path` cuando la causa está en el borrador.
   5. `diagnostics` reúne todos los errores y avisos; `error` es el primer error.
   6. Toda ficha tiene un ejemplo verificado en la versión actual del borrador, y leyes que describen comportamiento, no mecanismos.

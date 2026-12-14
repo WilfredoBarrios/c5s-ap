@@ -13,7 +13,7 @@ This wrapper only tells you where the advisor is and how to start. The method, t
 
 ## Always
 - **Golden rule:** nothing goes into the result, or into what you tell the user, unless the advisor confirmed it.
-- Pass `--user-lang <tag>` **in every call** (a BCP 47 tag such as `es`, `es-GT`, `en`). The advisor does not remember it.
+- Pass `--user-lang <tag>` **in every call** (a BCP 47 tag such as `es`, `es-GT`, `en`). The advisor does not remember it. Quote the interface's buttons exactly as `user_terms` gives them: they follow the user's screen (`hello.data.ui_lang`), even in another language.
 - Pass long content (drafts, expressions) with `--input <file>`, not through a pipe.
 - Questions about <Your App> go to `capabilities` or `can`, not to your own memory.
 - If it is not clear whether the user wants <Your App>'s output, ask one single question with two options (for example: sample content, or an empty structure).

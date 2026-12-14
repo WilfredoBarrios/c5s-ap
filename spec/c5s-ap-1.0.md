@@ -193,7 +193,7 @@ Non-normative example:
 | `error` | always | `null` when `ok` is `true`; otherwise the error object (section 5.1) |
 | `ask_user` | always | `null`, or a decision only the user can make (section 4.2) |
 | `diagnostics` | always | Every error and warning of this response, possibly empty (section 5.3) |
-| `user_terms` | always | `{lang, hash, terms}`: interface terms in the user's language (section 4.4) |
+| `user_terms` | always | `{lang, hash, terms}`: interface terms in the language of the interface the user sees (sections 4.4 and 8) |
 | `next` | always | `null`, or the names of the commands that make sense next (section 4.3) |
 | `elapsed_ms` | always | Response time, in milliseconds |
 
@@ -241,7 +241,8 @@ Non-normative example (the advisor answered `validate`; labels are in the user's
 
 ### 4.4 `user_terms`
 - `user_terms` is `{lang, hash, terms}`: the language tag used (section 8), a hash of the full dictionary for that language, and terms as `{key: text}`, written exactly as the interface shows them.
-- **`hello` MUST return the full dictionary** of the language used, with its `hash`. The interpreter keeps it for the session.
+- **`user_terms` follow the interface the user sees,** not the conversation: the names of buttons and menus must match the user's screen. Section 8 says how the advisor finds that language (`--ui-lang`).
+- **`hello` MUST return the full dictionary of the terms the advisor uses in its responses** (not every string of the interface) in the language used, with its `hash`. The interpreter keeps it for the session.
 - **Every other response MUST carry** `lang`, `hash` and **only the terms it cites** (possibly none). If the `hash` differs from the one `hello` returned, the interpreter **SHOULD** call `hello` again.
 - The `hash` is an opaque string: it changes whenever the dictionary of that language changes.
 
@@ -339,6 +340,7 @@ Non-normative example (the `diagnostics` of a failed `validate`):
 | `C5S-ENC-001` | error | 1 | The input is not valid UTF-8 (section 3.3) |
 | `C5S-LANG-001` | warning | — | No user language was given; the advisor answers in `en` (section 8) |
 | `C5S-LANG-002` | warning | — | The requested language is not available; the advisor answers in another one (section 8) |
+| `C5S-LANG-003` | warning | — | The requested interface language (`--ui-lang`) is not available; `user_terms` use another one (section 8) |
 | `C5S-LIM-001` | error | 1 | The input is larger than `limits.max_input_bytes` |
 | `C5S-LIM-002` | error | 1 | The input is nested deeper than `limits.max_depth` |
 | `C5S-LIM-003` | error | 1 | The request asks for more than `limits.max_sample_rows` |
@@ -350,7 +352,7 @@ Non-normative example (the `diagnostics` of a failed `validate`):
 
 | Command | Level | Purpose | `data` |
 |---|---|---|---|
-| `hello` | Core | Greeting and first step | [schemas/1.0/hello.json](../schemas/1.0/hello.json): `c5s_ap_supported`, `conformance`, `first_step`, `protocol: {name, version, spec_url}`, `user_lang: {requested, used}`, `capabilities_hash`, `limits` and, at Full, `draft` (section 14) |
+| `hello` | Core | Greeting and first step | [schemas/1.0/hello.json](../schemas/1.0/hello.json): `c5s_ap_supported`, `conformance`, `first_step`, `protocol: {name, version, spec_url}`, `user_lang: {requested, used}`, `capabilities_hash`, `limits`, at Full, `draft` (section 14) and, if the advisor accepts `--ui-lang`, `ui_lang: {requested, used, source}` (section 8) |
 | `about` | Core | What C5S-AP is, for when the user asks how this works (section 16) | short explanation, benefits, how to adopt it and `spec_url` |
 | `guide [--topic t]` | Core | How to work with this application | sections: the cycle, the golden rule, how to talk with the user, what to leave to the interface, typical agent mistakes (section 6.6) |
 | `capabilities` | Core | The map: topics, one line each | `topics: [{topic, summary, items_count}]` and the map's `hash` |
@@ -363,7 +365,7 @@ Non-normative example (the `diagnostics` of a failed `validate`):
 | `draft format` | Full | How a draft is written | the format, its current version and its rules |
 | `draft example --topic t` | Full | A verified draft for a topic | a complete draft in the current version |
 
-Every command accepts `--user-lang` (section 8). Non-normative example of a successful `hello` at the Full level:
+Every command accepts `--user-lang`, and optionally `--ui-lang` (section 8). Non-normative example of a successful `hello` at the Full level:
 
 <!-- schema: envelope -->
 ```json
@@ -378,6 +380,7 @@ Every command accepts `--user-lang` (section 8). Non-normative example of a succ
     "first_step": "guide",
     "protocol": {"name": "C5S-AP", "version": "1.0", "spec_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/v1.0/spec/c5s-ap-1.0.md"},
     "user_lang": {"requested": "es-GT", "used": "es"},
+    "ui_lang": {"requested": null, "used": "es", "source": "app_settings"},
     "draft": {"format": "example-draft", "current": "2", "accepted": ["1", "2"], "deprecated": ["1"]},
     "capabilities_hash": "9f2c1a7e",
     "limits": {"max_input_bytes": 1048576, "max_depth": 32, "max_sample_rows": 20, "timeout_ms": 10000}
@@ -477,7 +480,15 @@ Non-normative example:
 - If it receives neither, the advisor **MUST** answer in `en` and add the warning **`C5S-LANG-001`** to `diagnostics`.
 - The advisor **MUST NOT** remember the language between calls.
 - `hello` reports `user_lang: {requested, used}`. `guide` and the wrapper **MUST** say that `--user-lang` goes **in every call**.
-- **The user's language** arrives in `user_terms` (section 4.4) and in each `label`: the names of the interface, functions or fields exactly as the user sees and types them.
+- **The interface language** (optional in 1.0). The user may talk in one language and see the interface in another, so `user_terms` (section 4.4) go in the language of the interface the user sees:
+  - Every command **MAY** accept `--ui-lang <tag>`, a BCP 47 tag: the language of the user's screen. It resolves with the same fallback chain.
+  - Without `--ui-lang`, the advisor **MAY** read the language configured in **its own installed application**. This is a declared and bounded exception to "it reads only what it is given" (section 10): only that setting, read-only, and nothing else outside its application's configuration.
+  - If it has neither, `user_terms` use the language resolved from `--user-lang`.
+  - `--user-lang` is still the language of the conversation: `ask_user.options[].label` and the texts for the user.
+  - An advisor that accepts `--ui-lang` **MUST** report `ui_lang: {requested, used, source}` in `hello.data`, next to `user_lang`; `source` is `argument`, `app_settings` or `user_lang`.
+  - If the requested interface language is not available, the advisor uses the closest one and **MUST** add the warning `C5S-LANG-003`. There are no new exit codes.
+  - An advisor without `--ui-lang` is still conformant to 1.0: its `user_terms` follow `--user-lang`, as before.
+- **The interface terms** arrive in `user_terms` and in each `label`: the names of the interface, functions or fields exactly as the user sees and types them.
 - **Created content** (values, texts, field names the user asks for) is in the user's language. The protocol never leaks into the content.
 - **If the user speaks a language the interface does not have,** the application returns terms in the closest interface language, says so in `user_terms.lang`, and **MUST** add the warning `C5S-LANG-002` (non-normative message: "requested fr; answering in es"). The interpreter explains in the user's language and quotes the buttons as they appear.
 
@@ -512,7 +523,7 @@ Non-normative example:
 ### 10.1 Threat model
 - **What is protected:** the user's files and data; the application's internals (section 9); the integrity of the session (the interpreter only acts on what the advisor confirmed and the user decided).
 - **What is not trusted:** the draft; the files passed to the advisor; the content of samples; and the interpreter itself, which may be steered by text hidden in a file (prompt injection).
-- **What the advisor guarantees:** it reads only what it is given; it writes only inside `--out`, atomically and never over existing files without `--overwrite`; it uses no network; it applies its declared limits; it never reveals internals; and it marks file content as `untrusted`.
+- **What the advisor guarantees:** it reads only what it is given (and, optionally, the interface language configured in its own application, section 8); it writes only inside `--out`, atomically and never over existing files without `--overwrite`; it uses no network; it applies its declared limits; it never reveals internals; and it marks file content as `untrusted`.
 - **Out of scope:** a modified advisor executable, a compromised operating system, and what the interface does after the user opens the draft.
 
 ## 11. Known adoptions
@@ -596,8 +607,8 @@ C5S-AP assumes nothing about the domain: it works for a data generator, an image
 - **Kit:** the schemas ([schemas/1.0/](../schemas/1.0/)), a minimal Core advisor in standard-library Python ([examples/minimal-advisor/](../examples/minimal-advisor/)) that also serves as a template for `guide` and `capabilities`, the wrapper templates ([templates/](../templates/)) and the contract test ([contract-test/](../contract-test/)).
 - **Checklist:**
   1. Every response is one ASCII-only JSON object, valid against the schemas.
-  2. Every command accepts `--user-lang`; without it, `C5S-LANG-001`; with a language it does not have, `C5S-LANG-002`.
-  3. `hello` returns the full `user_terms` with `hash`, `limits`, `capabilities_hash` and, at Full, `draft`.
+  2. Every command accepts `--user-lang`; without it, `C5S-LANG-001`; with a language it does not have, `C5S-LANG-002`. If it accepts `--ui-lang`, `user_terms.lang` follows it and `hello` reports `ui_lang`.
+  3. `hello` returns the full `user_terms` (the terms the advisor uses) with `hash`, `limits`, `capabilities_hash` and, at Full, `draft`.
   4. Every error has a specific code, its cause, a concrete fix, `exit_code`, and `path` when the cause is in the draft.
   5. `diagnostics` holds every error and warning; `error` is the first error.
   6. Every card has a verified example in the current draft version, and laws that describe behavior, not mechanisms.

@@ -1,7 +1,7 @@
 {"c5s_ap": "1.0", "app": {"name": "example-advisor", "version": "1.2.0"}, "command": "hello", "ok": true,
  "data": {"c5s_ap_supported": ["1.0"], "conformance": "full", "first_step": "guide",
   "protocol": {"name": "C5S-AP", "version": "1.0", "spec_url": "https://github.com/WilfredoBarrios/c5s-ap/blob/v1.0/spec/c5s-ap-1.0.md"},
-  "user_lang": {"requested": "es-GT", "used": "es"},
+  "user_lang": {"requested": "es-GT", "used": "es"}, "ui_lang": {"requested": null, "used": "es", "source": "app_settings"},
   "draft": {"format": "example-draft", "current": "2", "accepted": ["1", "2"], "deprecated": ["1"]},
   "capabilities_hash": "9f2c1a7e", "limits": {"max_input_bytes": 1048576, "max_depth": 32, "max_sample_rows": 20, "timeout_ms": 10000}},
  "error": null, "ask_user": null, "diagnostics": [],
