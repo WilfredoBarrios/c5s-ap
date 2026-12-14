@@ -4,7 +4,7 @@ Software that implements C5S-AP. Adding yourself is voluntary: open a pull reque
 
 | Software | Author | Advisor | Conformance | Error prefix | Status |
 |---|---|---|---|---|---|
-| Ixim Studio (synthetic data) | Coding5s | `ixim-blueprint.exe` (`ixim-blueprint.exe mcp`) | Full + MCP (target) | `IXB` | In development |
+| Ixim Studio (synthetic data) | Coding5s | `ixim-blueprint.exe` (`ixim-blueprint.exe mcp`) | Full + MCP | `IXB` | Verified · Full + MCP (contract test) |
 | Ixim CLI | Coding5s | `ixim-cli` | Core (planned) | `IXC` | Planned |
 | K'awex (math notebook) | Coding5s | `kawex-notebook.exe` | Full + MCP (planned) | `KWX` | In development |
 | K'inClass (school timetables) | Coding5s | to be defined | — | `KIN` | In development |
