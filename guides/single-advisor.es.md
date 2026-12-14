@@ -9,7 +9,8 @@ Si tu software es una suite de módulos independientes con reglas propias, lee p
 ## ¿C5S-AP le sirve a mi software?
 
 - **Encaja de lleno:** software que crea o valida borradores, proyectos, planes o configuraciones con reglas que puede comprobar. Todo el ciclo (borrador, `validate`, `build`, pulir en la interfaz) encaja tal cual.
-- **Encaja en parte:** editores en vivo con contenido pesado, o sistemas sobre una base de datos viva. Usa el núcleo del protocolo (`explain`, `can`, `user_terms`, y `validate` sobre una fachada, una descripción pequeña del cambio que se comprueba con las mismas reglas) sin forzar todo el ciclo.
+- **La prueba rápida:** ¿tu software guarda un archivo de proyecto o de configuración que el usuario vuelve a abrir? Entonces encaja todo el ciclo, aunque el editor sea de arrastrar y soltar.
+- **Encaja en parte:** editores en vivo con contenido pesado y sin archivo de proyecto guardado, o sistemas sobre una base de datos viva. Usa el núcleo del protocolo (`explain`, `can`, `user_terms`, y `validate` sobre una fachada, una descripción pequeña del cambio que se comprueba con las mismas reglas) sin forzar todo el ciclo.
 - **Lo que C5S-AP no intenta ser:** estado de sesión en vivo, demonios obligatorios, deshacer y rehacer, edición interactiva en tiempo real, cuentas en la nube ni telemetría ([sección 15.5](../spec/c5s-ap-1.0.es.md#155-fuera-del-alcance-de-10)).
 
 ## Paso 1. Analiza la aplicación
@@ -55,7 +56,9 @@ Parte del [asesor mínimo](../examples/minimal-advisor/), llega a **Básico** (C
 
 **Las órdenes que escriben** reciben `--out <carpeta>` y `--overwrite`, y salen con el código 7 cuando sobrescribirían ([sección 6.4](../spec/c5s-ap-1.0.es.md#64-órdenes-que-escriben)). Por qué: el agente le pregunta al usuario antes de reemplazar algo.
 
-**Software que no produce datos.** Algunas palabras de la especificación vienen de su primer adoptante, que construye datasets: «un <cosa> de X» (sección 13), el ensayo de generación de `validate` (sección 6.5) y `sample`. Léelas para tu resultado: «un <cosa> de X» es «un horario para séptimo grado», «un informe de ventas», lo que haga tu software; el ensayo y la muestra son la unidad real más pequeña de tu resultado (un día de un horario, una página, una corrida del solver sobre un grupo). Lo que importa es la garantía: lo que `validate` acepta, `build` lo construye.
+**Software que no produce datos.** Algunas palabras de la especificación vienen de su primer adoptante, que construye datasets: «un <cosa> de X» (sección 13), el ensayo de generación de `validate` (sección 6.5) y `sample`. Léelas para tu resultado: «un <cosa> de X» es «un horario para séptimo grado», «un informe de ventas», lo que haga tu software; el ensayo y la muestra son la unidad real más pequeña de tu resultado (un día de un horario, una página, una corrida del solver sobre un grupo). Lo que importa es la garantía: lo que `validate` acepta, `build` lo construye. `build` escribe el archivo de proyecto que el usuario abre en la interfaz; no tiene que correr todo tu solver. Si el borrador no tiene solución (un horario imposible, por ejemplo), dilo en `validate` con un diagnóstico y una sugerencia concreta, o deja la solución a la interfaz y dilo en el cierre.
+
+**Datos reales.** La regla de la envoltura sobre los datos reales del usuario (sección 13) es para aplicaciones hechas para contenido ficticio. Si tu software trabaja con datos reales por naturaleza (un horario tiene docentes reales), deja esa regla fuera de tu envoltura y diles a tus usuarios que el agente ve lo que maneja.
 
 **Una sugerencia concreta en cada error:** «Use one of: Clothing, Home, Toys», no «Invalid value» ([sección 5.1](../spec/c5s-ap-1.0.es.md#51-el-objeto-de-error)). Por qué: el agente corrige el borrador solo con la sugerencia; una vaga cuesta una vuelta más o una corrección inventada.
 
@@ -77,7 +80,7 @@ La skill lleva solo cómo llegar al asesor y la regla de oro; el método vive en
 ## Paso 5. Rendimiento
 
 - Deja el motor pesado fuera de las órdenes de consulta (`hello`, `about`, `guide`, `capabilities`, `explain`, `search`, `can`): responden con datos preparados al compilar. Solo cargan el motor las órdenes que prueban o construyen. Por qué: el agente llama muchas veces en cada sesión.
-- Mide el p95 de `hello` y `explain`, en caliente, sobre el ejecutable empaquetado ([sección 3.1](../spec/c5s-ap-1.0.es.md#31-línea-de-comandos-obligatorio)). La prueba de contrato lo informa.
+- Mide el p95 de `hello` y `explain`, en caliente, sobre el ejecutable empaquetado ([sección 3.1](../spec/c5s-ap-1.0.es.md#31-línea-de-comandos-obligatorio)). La prueba de contrato lo informa y avisa por encima de 300 ms.
 
 ## Paso 6. Empaqueta el asesor
 

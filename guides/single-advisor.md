@@ -9,7 +9,8 @@ If your software is a suite of independent modules with their own rules, read th
 ## Is C5S-AP right for my software?
 
 - **Ideal fit:** software that builds or validates drafts, projects, plans or configurations with rules it can verify. The whole cycle (draft, `validate`, `build`, polish in the interface) fits as it is.
-- **Partial fit:** live editors with heavy content, or systems over a live database. Use the core of the protocol (`explain`, `can`, `user_terms`, and `validate` over a facade, a small description of the change checked with the same rules) without forcing the whole cycle.
+- **The quick test:** does your software save a project or configuration file that the user opens again? Then the whole cycle fits, even if the editor is drag and drop.
+- **Partial fit:** live editors with heavy content and no saved project file, or systems over a live database. Use the core of the protocol (`explain`, `can`, `user_terms`, and `validate` over a facade, a small description of the change checked with the same rules) without forcing the whole cycle.
 - **What C5S-AP does not try to be:** live session state, mandatory daemons, undo/redo, real-time interactive editing, cloud accounts or telemetry ([section 15.5](../spec/c5s-ap-1.0.md#155-out-of-scope-in-10)).
 
 ## Step 1. Analyze the application
@@ -55,7 +56,9 @@ Start from the [minimal advisor](../examples/minimal-advisor/), reach **Core**, 
 
 **Commands that write** take `--out <folder>` and `--overwrite`, and exit with code 7 when they would overwrite ([section 6.4](../spec/c5s-ap-1.0.md#64-commands-that-write)). Why: the agent asks the user before replacing anything.
 
-**Software that does not produce data.** Some words of the specification come from its first adopter, which builds datasets: "a <thing> of X" (section 13), the generation rehearsal of `validate` (section 6.5) and `sample`. Read them for your result: "a <thing> of X" is "a timetable for grade 7", "a report of sales", whatever your software makes; the rehearsal and the sample are the smallest real unit of your result (one day of a timetable, one page, one solver run on one group). What matters is the guarantee: what `validate` accepts, `build` builds.
+**Software that does not produce data.** Some words of the specification come from its first adopter, which builds datasets: "a <thing> of X" (section 13), the generation rehearsal of `validate` (section 6.5) and `sample`. Read them for your result: "a <thing> of X" is "a timetable for grade 7", "a report of sales", whatever your software makes; the rehearsal and the sample are the smallest real unit of your result (one day of a timetable, one page, one solver run on one group). What matters is the guarantee: what `validate` accepts, `build` builds. `build` writes the project file the user opens in the interface; it does not have to run your whole solver. If the draft cannot be solved (an infeasible timetable, for example), say so in `validate` with a diagnostic and a concrete suggestion, or leave the solving to the interface and say that in the closing.
+
+**Real data.** The wrapper rule about the user's real data (section 13) is for applications made for fictitious content. If your software works with real data by nature (a timetable has real teachers), leave that rule out of your wrapper and tell your users that the agent sees what it handles.
 
 **A concrete suggestion in every error:** "Use one of: Clothing, Home, Toys", not "Invalid value" ([section 5.1](../spec/c5s-ap-1.0.md#51-the-error-object)). Why: the agent fixes the draft from the suggestion alone; a vague one costs a round trip or an invented fix.
 
@@ -77,7 +80,7 @@ The skill carries only how to reach the advisor and the golden rule; the method 
 ## Step 5. Performance
 
 - Keep the heavy engine out of the query commands (`hello`, `about`, `guide`, `capabilities`, `explain`, `search`, `can`): they answer from data prepared at build time. Only the commands that test or build load it. Why: the agent calls many times per session.
-- Measure the p95 of `hello` and `explain`, warm, on the packaged executable ([section 3.1](../spec/c5s-ap-1.0.md#31-command-line-required)). The contract test reports it.
+- Measure the p95 of `hello` and `explain`, warm, on the packaged executable ([section 3.1](../spec/c5s-ap-1.0.md#31-command-line-required)). The contract test reports it, and warns above 300 ms.
 
 ## Step 6. Package the advisor
 
