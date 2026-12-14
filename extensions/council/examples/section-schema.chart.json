@@ -1,0 +1,39 @@
+{
+  "section": "chart",
+  "schema_version": "1",
+  "section_schema_hash": "sha256:6cdffd6defa067a3d541c8c4ebbbc18325098748b76990447bb3ab9181a95a58",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "plot_type",
+      "axes"
+    ],
+    "properties": {
+      "plot_type": {
+        "enum": [
+          "2d",
+          "scatter"
+        ]
+      },
+      "axes": {
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "properties": {
+          "x": {
+            "type": "string"
+          },
+          "y": {
+            "type": "string"
+          }
+        }
+      },
+      "title": {
+        "type": "string"
+      }
+    }
+  }
+}

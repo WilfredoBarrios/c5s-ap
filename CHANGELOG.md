@@ -1,5 +1,17 @@
 # Changelog
 
+## Council of advisors · draft 0.2.1
+Fixes from an external review of 0.2 (the formats of the seal, the recipe and the fingerprint do not change, so the example seals stay the same):
+- **Directory card:** `sections: {"<section>": {schema_version, section_schema_hash, inputs, outputs}}` replaces `owns`, `section_schema`, `schema_version`, `inputs` and `outputs`, so a specialist that owns several sections declares the ports and the schema of each one. `sections` needs at least one entry. The lead's directory says `council: "0.2.1"`.
+- **Small `hello` of the lead:** the card carries only the hash and the version of each section schema; the full schema comes from the specialist's `explain --schema <section>`.
+- **Storehouse answers:** the answer to a shared question goes to `/storehouse/<key>/value`, each option may carry `value` with the key's real type, and the lead converts an `id` to that type or rejects it with `CNC-STO-002`.
+- **Build first:** the lead fills keys that have a good default (`from: "lead"`, listed in `status.storehouse_defaults`), and `status` asks only for the keys without one.
+- `check_examples.py` checks the schema hashes, ownership, each section content against its schema and the typed answers.
+
+## C5S-AP 1.0 · privacy note
+- Section 10: the advisor uses no network, but the interpreter sees what the agent sends it; for full privacy, combine the advisor with a local model.
+- New `ROADMAP.md`: what is planned for 1.1, the Council 0.3 and later.
+
 ## Council of advisors · draft 0.2 · 2026-12-12
 Draft 0.2 (experimental, not part of 1.0) rewrites the Council after an external technical review:
 - Normative language (RFC 2119 / RFC 8174), C5S-AP 1.0 inherited without repeating it, and two profiles: Lead and Specialist (Core plus `validate`, `try` and `build` of its own sections), which fixes the 0.1 conformance contradiction.

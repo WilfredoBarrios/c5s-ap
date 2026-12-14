@@ -1,70 +1,229 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/directory-card.schema.json",
-  "title": "Council of advisors 0.2 - directory card",
-  "description": "What a specialist declares about itself in hello.data.council_card (section 5). $defs/directory is the lead's view of all of them, in hello.data.council.",
+  "title": "Council of advisors 0.2.1 - directory card",
+  "description": "What a specialist declares about itself in hello.data.council_card (section 5): one entry per section it owns, with the hash of its section schema (the schema itself comes from explain --schema <section>, $defs/section_schema_answer). $defs/directory is the lead's view of all of them, in hello.data.council.",
   "type": "object",
-  "required": ["advisor_id", "version", "area", "keywords", "owns", "not_mine", "capabilities", "inputs", "outputs", "needs_storehouse", "section_schema", "schema_version"],
+  "required": [
+    "advisor_id",
+    "version",
+    "area",
+    "keywords",
+    "not_mine",
+    "capabilities",
+    "needs_storehouse",
+    "sections"
+  ],
   "properties": {
-    "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
-    "version": {"type": "string", "minLength": 1},
-    "area": {"type": "string", "minLength": 1},
-    "keywords": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "owns": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/section_name"}},
-    "not_mine": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "capabilities": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "inputs": {
-      "type": "object",
-      "propertyNames": {"$ref": "#/$defs/port_name"},
-      "additionalProperties": {
-        "type": "object",
-        "required": ["accepts"],
-        "properties": {"accepts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/port_type"}}}
+    "advisor_id": {
+      "$ref": "council-registry.schema.json#/$defs/advisor_id"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "area": {
+      "type": "string",
+      "minLength": 1
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     },
-    "outputs": {
-      "type": "object",
-      "propertyNames": {"$ref": "#/$defs/port_name"},
-      "additionalProperties": {
-        "type": "object",
-        "required": ["type"],
-        "properties": {"type": {"$ref": "#/$defs/port_type"}}
+    "not_mine": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     },
-    "needs_storehouse": {"type": "array", "items": {"$ref": "storehouse-entry.schema.json#/$defs/key_definition"}},
-    "section_schema": {
-      "description": "A JSON Schema 2020-12 of the content of the sections this specialist owns.",
-      "type": "object",
-      "required": ["$schema"],
-      "properties": {"$schema": {"const": "https://json-schema.org/draft/2020-12/schema"}}
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
-    "schema_version": {"type": "string", "minLength": 1}
+    "needs_storehouse": {
+      "type": "array",
+      "items": {
+        "$ref": "storehouse-entry.schema.json#/$defs/key_definition"
+      }
+    },
+    "sections": {
+      "description": "The sections this specialist owns, by name (the keys replace the old owns list). Ownership is exclusive: the same name in two cards is CNC-OWN-002.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/section_name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "section_schema_hash",
+          "inputs",
+          "outputs"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section_schema_hash": {
+            "$ref": "#/$defs/hash"
+          },
+          "inputs": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/port_name"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "accepts"
+              ],
+              "properties": {
+                "accepts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/port_type"
+                  }
+                }
+              }
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/port_name"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "$ref": "#/$defs/port_type"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "$defs": {
-    "section_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
-    "port_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
-    "port_type": {"description": "A media type, such as image/svg+xml or application/vnd.example.series+json.", "type": "string", "pattern": "^[a-z]+/[A-Za-z0-9.+_-]+$"},
+    "section_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "port_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "port_type": {
+      "description": "A media type, such as image/svg+xml or application/vnd.example.series+json.",
+      "type": "string",
+      "pattern": "^[a-z]+/[A-Za-z0-9.+_-]+$"
+    },
     "directory": {
       "description": "hello.data.council of the lead advisor.",
       "type": "object",
-      "required": ["council", "advisors", "storehouse_keys"],
+      "required": [
+        "council",
+        "advisors",
+        "storehouse_keys"
+      ],
       "properties": {
-        "council": {"const": "0.2"},
+        "council": {
+          "const": "0.2.1"
+        },
         "advisors": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["advisor_id", "status"],
+            "required": [
+              "advisor_id",
+              "status"
+            ],
             "properties": {
-              "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
-              "status": {"enum": ["available", "unavailable"]},
-              "card": {"$ref": "#"}
+              "advisor_id": {
+                "$ref": "council-registry.schema.json#/$defs/advisor_id"
+              },
+              "status": {
+                "enum": [
+                  "available",
+                  "unavailable"
+                ]
+              },
+              "card": {
+                "$ref": "#"
+              }
             },
-            "if": {"properties": {"status": {"const": "available"}}},
-            "then": {"required": ["card"]}
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "available"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "card"
+              ]
+            }
           }
         },
-        "storehouse_keys": {"type": "array", "items": {"$ref": "storehouse-entry.schema.json#/$defs/key_definition"}}
+        "storehouse_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "storehouse-entry.schema.json#/$defs/key_definition"
+          }
+        }
+      }
+    },
+    "hash": {
+      "description": "sha256: and the lowercase hexadecimal SHA-256 of the RFC 8785 canonical form.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "section_schema_answer": {
+      "description": "data of a specialist's explain --schema <section>: the full JSON Schema 2020-12 of the section content; section_schema_hash is the hash of schema and equals the one in the card.",
+      "type": "object",
+      "required": [
+        "section",
+        "schema_version",
+        "section_schema_hash",
+        "schema"
+      ],
+      "properties": {
+        "section": {
+          "$ref": "#/$defs/section_name"
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_schema_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "schema": {
+          "type": "object",
+          "required": [
+            "$schema"
+          ],
+          "properties": {
+            "$schema": {
+              "const": "https://json-schema.org/draft/2020-12/schema"
+            }
+          }
+        }
       }
     }
   }

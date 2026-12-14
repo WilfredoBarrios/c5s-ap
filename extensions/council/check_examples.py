@@ -1,4 +1,4 @@
-"""Council of advisors 0.2: validate every example against its schema, and compute seals and fingerprints.
+"""Council of advisors 0.2.1: validate every example against its schema, and compute seals and fingerprints.
 
     python extensions/council/check_examples.py            # check
     python extensions/council/check_examples.py --update   # rewrite the computed hashes into the examples
@@ -11,6 +11,11 @@ It checks that:
 - the build fingerprint is the SHA-256 of the canonical form of its fingerprint input (section 14);
 - the lead catches the negative cases: a Storehouse key it did not define (CNC-STO-004), a value changed with the
   same revision, a changed section (both make their users stale); meaning texts are not compared;
+- every card's section_schema_hash is the hash of the schema its explain --schema returns, every section of a recipe
+  is owned by the card of its advisor_id (CNC-OWN-001) and valid against that schema, and no section is owned twice
+  (CNC-OWN-002);
+- the answers to the shared questions go to /storehouse/<key>/value, and the lead turns an option into a value of the
+  key's type (its value, or its id converted), or rejects it with CNC-STO-002;
 - every JSON block of ``extensions/council-of-advisors*.md`` is preceded by ``<!-- example: file -->`` (and equal to
   that example) or ``<!-- schema: name -->`` (and valid against it), and every example is ASCII-only.
 
@@ -43,6 +48,8 @@ MANIFEST = {
     "directory-card.symbolic.json": ("directory-card.schema.json", ""),
     "directory-card.plot.json": ("directory-card.schema.json", ""),
     "directory.lead-hello.json": ("directory-card.schema.json", "/$defs/directory"),
+    "section-schema.ode.json": ("directory-card.schema.json", "/$defs/section_schema_answer"),
+    "section-schema.chart.json": ("directory-card.schema.json", "/$defs/section_schema_answer"),
     "storehouse-entry.precision.json": ("storehouse-entry.schema.json", ""),
     "route.matched.json": ("route.schema.json", ""),
     "route.ambiguous.json": ("route.schema.json", ""),
@@ -140,7 +147,7 @@ def storehouse_used(card, storehouse):
 
 def seal_input(name, section, card, used, upstream_hashes):
     return {"council_seal": "0.2", "section": name, "advisor_id": card["advisor_id"],
-            "advisor_version": card["version"], "schema_version": card["schema_version"],
+            "advisor_version": card["version"], "schema_version": card["sections"][name]["schema_version"],
             "content": section["content"], "storehouse": used, "inputs": upstream_hashes}
 
 
@@ -213,9 +220,38 @@ def project(recipe, name, cards):
 def fingerprint_input(recipe, cards, lead):
     return {"council_fingerprint": "0.2", "c5s_ap": "1.0", "app": lead,
             "advisors": {s["advisor_id"]: cards[s["advisor_id"]]["version"] for s in recipe["sections"].values()},
-            "schemas": {n: cards[s["advisor_id"]]["schema_version"] for n, s in recipe["sections"].items()},
+            "schemas": {n: cards[s["advisor_id"]]["sections"][n]["schema_version"] for n, s in recipe["sections"].items()},
             "sections": {n: s["seal"]["hash"] for n, s in recipe["sections"].items()},
             "storehouse": {k: {"value": e["value"], "revision": e["revision"]} for k, e in recipe["storehouse"].items()}}
+
+
+def owners(cards):
+    """{section: advisor_id}, and the sections owned twice (CNC-OWN-002)."""
+    found, twice = {}, []
+    for card in cards:
+        for name in card["sections"]:
+            if name in found:
+                twice.append(name)
+            found[name] = card["advisor_id"]
+    return found, twice
+
+
+def storehouse_answer(key_type, option):
+    """What the lead writes at /storehouse/<key>/value for the option the user chose (section 8): the option's value,
+    or its id converted to the key's type. None means CNC-STO-002."""
+    checks = {"string": lambda v: isinstance(v, str), "boolean": lambda v: isinstance(v, bool),
+              "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+              "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+              "array": lambda v: isinstance(v, list), "object": lambda v: isinstance(v, dict)}
+    if "value" in option:
+        return option["value"] if checks[key_type](option["value"]) else None
+    text = option["id"]
+    try:
+        value = {"string": str, "integer": int, "number": float,
+                 "boolean": {"true": True, "false": False}.__getitem__}[key_type](text)
+    except (KeyError, ValueError):
+        return None
+    return value
 
 
 # ── checks ───────────────────────────────────────────────────────────────────
@@ -247,6 +283,37 @@ def main(update=False) -> int:
             problems.append(f"schemas/{path.name}: not a valid JSON Schema ({exc})")
     cards = {c["advisor_id"]: c for c in (load("directory-card.symbolic.json"), load("directory-card.plot.json"))}
     lead = {"name": "example-lead", "version": "0.2.0"}
+
+    # the section schemas: explain --schema gives the schema; the card and the directory carry only its hash
+    answers = {name: load(f"section-schema.{name}.json") for name in ("ode", "chart")}
+    directory = load("directory.lead-hello.json")
+    listed = {a["advisor_id"]: a["card"] for a in directory["advisors"] if a.get("card")}
+    owned, twice = owners(cards.values())
+    if twice:
+        problems.append(f"sections owned twice (CNC-OWN-002): {twice}")
+    for name, answer in answers.items():
+        computed = sha256(answer["schema"])
+        owner = owned.get(name)
+        if update:
+            answer["section_schema_hash"] = computed
+            (EXAMPLES / f"section-schema.{name}.json").write_text(json.dumps(answer, indent=2) + "\n", encoding="utf-8")
+            for card in (cards[owner], listed[owner]):
+                card["sections"][name]["section_schema_hash"] = computed
+        for where, card in (("card", cards[owner]), ("directory", listed[owner])):
+            if card["sections"][name]["section_schema_hash"] != computed or answer["section_schema_hash"] != computed:
+                problems.append(f"section {name}: the {where} hash is not the hash of its explain --schema ({computed})")
+            if card["sections"][name]["schema_version"] != answer["schema_version"]:
+                problems.append(f"section {name}: the {where} schema_version differs from explain --schema")
+    if update:
+        for owner, card in cards.items():
+            (EXAMPLES / f"directory-card.{owner}.json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+        (EXAMPLES / "directory.lead-hello.json").write_text(json.dumps(directory, indent=2) + "\n", encoding="utf-8")
+    if listed != cards:
+        problems.append("directory.lead-hello.json does not list the same cards as directory-card.*.json")
+    negative_own = json.loads(json.dumps(list(cards.values())))
+    negative_own[1]["sections"]["ode"] = negative_own[0]["sections"]["ode"]
+    if owners(negative_own)[1] != ["ode"]:
+        problems.append("negative case: a section owned by two cards is not reported as CNC-OWN-002")
 
     # seals: the standalone example, then every recipe
     seal_in = load("seal-input.ode.json")
@@ -280,11 +347,35 @@ def main(update=False) -> int:
                              storehouse_used(cards["symbolic"], ready["storehouse"]), {}):
         problems.append("seal-input.ode.json is not the seal input of ode in council-recipe.ready.json")
 
+    # every section of a recipe: owned by its advisor_id (CNC-OWN-001) and valid against its section schema
+    for name in ("council-recipe.ready.json", "council-recipe.stale.json"):
+        for sec_name, sec in load(name)["sections"].items():
+            if owned.get(sec_name) != sec["advisor_id"]:
+                problems.append(f"{name}: section {sec_name} is not owned by {sec['advisor_id']} (CNC-OWN-001)")
+            for err in Draft202012Validator(answers[sec_name]["schema"]).iter_errors(sec["content"]):
+                problems.append(f"{name}: section {sec_name} is not valid against its schema: {err.message}")
+
+    # the shared questions: the answer goes to the value, with the key's real type
+    keys = {k["key"]: k["type"] for k in directory["storehouse_keys"]}
+    asked = load("status.questions.json")
+    for question in asked["questions"]:
+        key = question["id"]
+        if question["answer"]["path"] != f"/storehouse/{key}/value":
+            problems.append(f"status.questions.json: the answer of {key} does not go to /storehouse/{key}/value")
+        for option in question["options"]:
+            if storehouse_answer(keys[key], option) is None:
+                problems.append(f"status.questions.json: option {option['id']} of {key} is not a {keys[key]}")
+    for key, entry in asked.get("storehouse_defaults", {}).items():
+        if entry["from"] != "lead" or key in asked["storehouse_missing"]:
+            problems.append(f"status.questions.json: the default of {key} must come from the lead and not be asked")
+    if storehouse_answer("integer", {"id": "4"}) != 4 or storehouse_answer("integer", {"id": "four"}) is not None \
+            or storehouse_answer("integer", {"id": "x", "value": "4"}) is not None:
+        problems.append("negative case: an option that is not of the key's type is not rejected (CNC-STO-002)")
+
     # the directory, and the negative cases the lead must catch
-    directory = load("directory.lead-hello.json")
     for code, adv, key in directory_problems(directory):
         problems.append(f"directory.lead-hello.json: {code} for {adv}, key {key}")
-    negative = 0
+    negative = 3                                       # CNC-OWN-002 and the two storehouse_answer cases
     bad_dir = json.loads(json.dumps(directory))
     bad_dir["advisors"][1]["card"]["needs_storehouse"].append(
         {"key": "label_font", "type": "string", "meaning": "font of chart labels"})

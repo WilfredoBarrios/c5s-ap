@@ -1,38 +1,115 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/main/extensions/council/schemas/status.schema.json",
-  "title": "Council of advisors 0.2 - status",
+  "title": "Council of advisors 0.2.1 - status",
   "description": "data of the lead's status (section 11.5): computed from the recipe alone, without memory.",
   "type": "object",
-  "required": ["recipe_id", "revision", "sections", "storehouse_missing", "plan", "summary"],
+  "required": [
+    "recipe_id",
+    "revision",
+    "sections",
+    "storehouse_missing",
+    "plan",
+    "summary"
+  ],
   "properties": {
-    "recipe_id": {"type": "string"},
-    "revision": {"type": "integer", "minimum": 1},
+    "recipe_id": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
     "sections": {
       "type": "object",
-      "propertyNames": {"$ref": "directory-card.schema.json#/$defs/section_name"},
+      "propertyNames": {
+        "$ref": "directory-card.schema.json#/$defs/section_name"
+      },
       "additionalProperties": {
         "type": "object",
-        "required": ["status", "advisor_id"],
+        "required": [
+          "status",
+          "advisor_id"
+        ],
         "properties": {
-          "status": {"enum": ["draft", "validated", "ready", "stale", "failed"]},
-          "advisor_id": {"$ref": "council-registry.schema.json#/$defs/advisor_id"},
-          "reason": {"type": "string"}
+          "status": {
+            "enum": [
+              "draft",
+              "validated",
+              "ready",
+              "stale",
+              "failed"
+            ]
+          },
+          "advisor_id": {
+            "$ref": "council-registry.schema.json#/$defs/advisor_id"
+          },
+          "reason": {
+            "type": "string"
+          }
         }
       }
     },
-    "storehouse_missing": {"type": "array", "items": {"$ref": "storehouse-entry.schema.json#/$defs/key"}},
+    "storehouse_missing": {
+      "type": "array",
+      "items": {
+        "$ref": "storehouse-entry.schema.json#/$defs/key"
+      }
+    },
     "questions": {
-      "description": "One C5S-AP 1.0 ask_user per missing shared key, so the interpreter asks them in one batch. Each answer goes to /storehouse/<key>.",
+      "description": "One C5S-AP 1.0 ask_user per shared key that has no good default, so the interpreter asks them in one batch. Each answer goes to /storehouse/<key>/value; each option MAY carry value, with the real type of the key (section 8).",
       "type": "array",
       "items": {
         "allOf": [
-          {"$ref": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/ask_user.json"},
-          {"properties": {"answer": {"properties": {"via": {"const": "draft"}, "path": {"pattern": "^/storehouse/[a-z][a-z0-9_]{0,31}$"}}}}}
+          {
+            "$ref": "https://raw.githubusercontent.com/WilfredoBarrios/c5s-ap/v1.0/schemas/1.0/ask_user.json"
+          },
+          {
+            "properties": {
+              "answer": {
+                "properties": {
+                  "via": {
+                    "const": "draft"
+                  },
+                  "path": {
+                    "pattern": "^/storehouse/[a-z][a-z0-9_]{0,31}/value$"
+                  }
+                }
+              },
+              "options": {
+                "items": {
+                  "properties": {
+                    "value": true
+                  }
+                }
+              }
+            }
+          }
         ]
       }
     },
-    "plan": {"type": "array", "items": {"$ref": "route.schema.json#/$defs/step"}},
-    "summary": {"type": "array", "maxItems": 5, "items": {"type": "string"}}
+    "plan": {
+      "type": "array",
+      "items": {
+        "$ref": "route.schema.json#/$defs/step"
+      }
+    },
+    "summary": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      }
+    },
+    "storehouse_defaults": {
+      "description": "Keys the lead filled with a default (from: lead) instead of asking; the interpreter writes them and MAY tell the user, who can change them later.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "storehouse-entry.schema.json#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "storehouse-entry.schema.json"
+      }
+    }
   }
 }

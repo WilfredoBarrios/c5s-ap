@@ -8,9 +8,6 @@
     "derivative",
     "ode"
   ],
-  "owns": [
-    "ode"
-  ],
   "not_mine": [
     "chart",
     "plot",
@@ -20,12 +17,6 @@
     "ode.solve",
     "ode.series"
   ],
-  "inputs": {},
-  "outputs": {
-    "series": {
-      "type": "application/vnd.example.series+json"
-    }
-  },
   "needs_storehouse": [
     {
       "key": "precision",
@@ -33,36 +24,16 @@
       "meaning": "decimal digits shown in results"
     }
   ],
-  "section_schema": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "type": "object",
-    "required": [
-      "equation",
-      "initial",
-      "range",
-      "points"
-    ],
-    "properties": {
-      "equation": {
-        "type": "string"
-      },
-      "initial": {
-        "type": "string"
-      },
-      "range": {
-        "type": "array",
-        "items": {
-          "type": "number"
-        },
-        "minItems": 2,
-        "maxItems": 2
-      },
-      "points": {
-        "type": "integer",
-        "minimum": 2,
-        "maximum": 1000
+  "sections": {
+    "ode": {
+      "schema_version": "1",
+      "section_schema_hash": "sha256:ef2d8d587f19497f00cfc6b3fb49e56410b5b4e3e9191bcff25dd95aca2c23c4",
+      "inputs": {},
+      "outputs": {
+        "series": {
+          "type": "application/vnd.example.series+json"
+        }
       }
     }
-  },
-  "schema_version": "1"
+  }
 }

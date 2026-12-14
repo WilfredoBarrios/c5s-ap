@@ -1,5 +1,5 @@
 {
-  "council": "0.2",
+  "council": "0.2.1",
   "advisors": [
     {
       "advisor_id": "symbolic",
@@ -14,9 +14,6 @@
           "derivative",
           "ode"
         ],
-        "owns": [
-          "ode"
-        ],
         "not_mine": [
           "chart",
           "plot",
@@ -26,12 +23,6 @@
           "ode.solve",
           "ode.series"
         ],
-        "inputs": {},
-        "outputs": {
-          "series": {
-            "type": "application/vnd.example.series+json"
-          }
-        },
         "needs_storehouse": [
           {
             "key": "precision",
@@ -39,38 +30,18 @@
             "meaning": "decimal digits shown in results"
           }
         ],
-        "section_schema": {
-          "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "type": "object",
-          "required": [
-            "equation",
-            "initial",
-            "range",
-            "points"
-          ],
-          "properties": {
-            "equation": {
-              "type": "string"
-            },
-            "initial": {
-              "type": "string"
-            },
-            "range": {
-              "type": "array",
-              "items": {
-                "type": "number"
-              },
-              "minItems": 2,
-              "maxItems": 2
-            },
-            "points": {
-              "type": "integer",
-              "minimum": 2,
-              "maximum": 1000
+        "sections": {
+          "ode": {
+            "schema_version": "1",
+            "section_schema_hash": "sha256:ef2d8d587f19497f00cfc6b3fb49e56410b5b4e3e9191bcff25dd95aca2c23c4",
+            "inputs": {},
+            "outputs": {
+              "series": {
+                "type": "application/vnd.example.series+json"
+              }
             }
           }
-        },
-        "schema_version": "1"
+        }
       }
     },
     {
@@ -86,9 +57,6 @@
           "axis",
           "graph"
         ],
-        "owns": [
-          "chart"
-        ],
         "not_mine": [
           "ode",
           "notebook layout"
@@ -97,18 +65,6 @@
           "plot.2d",
           "plot.scatter"
         ],
-        "inputs": {
-          "series": {
-            "accepts": [
-              "application/vnd.example.series+json"
-            ]
-          }
-        },
-        "outputs": {
-          "figure": {
-            "type": "image/svg+xml"
-          }
-        },
         "needs_storehouse": [
           {
             "key": "user_lang",
@@ -116,41 +72,24 @@
             "meaning": "language of the user and of labels"
           }
         ],
-        "section_schema": {
-          "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "type": "object",
-          "required": [
-            "plot_type",
-            "axes"
-          ],
-          "properties": {
-            "plot_type": {
-              "enum": [
-                "2d",
-                "scatter"
-              ]
-            },
-            "axes": {
-              "type": "object",
-              "required": [
-                "x",
-                "y"
-              ],
-              "properties": {
-                "x": {
-                  "type": "string"
-                },
-                "y": {
-                  "type": "string"
-                }
+        "sections": {
+          "chart": {
+            "schema_version": "1",
+            "section_schema_hash": "sha256:6cdffd6defa067a3d541c8c4ebbbc18325098748b76990447bb3ab9181a95a58",
+            "inputs": {
+              "series": {
+                "accepts": [
+                  "application/vnd.example.series+json"
+                ]
               }
             },
-            "title": {
-              "type": "string"
+            "outputs": {
+              "figure": {
+                "type": "image/svg+xml"
+              }
             }
           }
-        },
-        "schema_version": "1"
+        }
       }
     },
     {

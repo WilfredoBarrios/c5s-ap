@@ -8,9 +8,6 @@
     "axis",
     "graph"
   ],
-  "owns": [
-    "chart"
-  ],
   "not_mine": [
     "ode",
     "notebook layout"
@@ -19,18 +16,6 @@
     "plot.2d",
     "plot.scatter"
   ],
-  "inputs": {
-    "series": {
-      "accepts": [
-        "application/vnd.example.series+json"
-      ]
-    }
-  },
-  "outputs": {
-    "figure": {
-      "type": "image/svg+xml"
-    }
-  },
   "needs_storehouse": [
     {
       "key": "user_lang",
@@ -38,39 +23,22 @@
       "meaning": "language of the user and of labels"
     }
   ],
-  "section_schema": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "type": "object",
-    "required": [
-      "plot_type",
-      "axes"
-    ],
-    "properties": {
-      "plot_type": {
-        "enum": [
-          "2d",
-          "scatter"
-        ]
-      },
-      "axes": {
-        "type": "object",
-        "required": [
-          "x",
-          "y"
-        ],
-        "properties": {
-          "x": {
-            "type": "string"
-          },
-          "y": {
-            "type": "string"
-          }
+  "sections": {
+    "chart": {
+      "schema_version": "1",
+      "section_schema_hash": "sha256:6cdffd6defa067a3d541c8c4ebbbc18325098748b76990447bb3ab9181a95a58",
+      "inputs": {
+        "series": {
+          "accepts": [
+            "application/vnd.example.series+json"
+          ]
         }
       },
-      "title": {
-        "type": "string"
+      "outputs": {
+        "figure": {
+          "type": "image/svg+xml"
+        }
       }
     }
-  },
-  "schema_version": "1"
+  }
 }

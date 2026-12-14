@@ -3,51 +3,34 @@
   "revision": 1,
   "sections": {},
   "storehouse_missing": [
-    "user_lang",
     "precision"
   ],
   "questions": [
     {
-      "id": "user_lang",
-      "question": "Which language should labels and texts use?",
-      "options": [
-        {
-          "id": "es",
-          "label": "Espa\u00f1ol"
-        },
-        {
-          "id": "en",
-          "label": "Ingl\u00e9s"
-        }
-      ],
-      "default": "es",
-      "answer": {
-        "via": "draft",
-        "path": "/storehouse/user_lang"
-      }
-    },
-    {
       "id": "precision",
       "question": "How many decimal digits should results show?",
-      "why": "Every specialist that shows numbers uses it.",
+      "why": "Every specialist that shows numbers uses it, and the right number depends on what the results are for.",
       "options": [
         {
           "id": "2",
-          "label": "2 decimales"
+          "label": "2 decimales",
+          "value": 2
         },
         {
           "id": "4",
-          "label": "4 decimales"
+          "label": "4 decimales",
+          "value": 4
         },
         {
           "id": "6",
-          "label": "6 decimales"
+          "label": "6 decimales",
+          "value": 6
         }
       ],
       "default": "4",
       "answer": {
         "via": "draft",
-        "path": "/storehouse/precision"
+        "path": "/storehouse/precision/value"
       }
     }
   ],
@@ -67,6 +50,16 @@
   ],
   "summary": [
     "No section yet.",
-    "Ask the two shared questions together, then follow the plan."
-  ]
+    "user_lang has a default from the lead (es, from --user-lang); the user can change it later.",
+    "Ask the one shared question, then follow the plan."
+  ],
+  "storehouse_defaults": {
+    "user_lang": {
+      "value": "es",
+      "type": "string",
+      "meaning": "language of the user and of labels",
+      "revision": 1,
+      "from": "lead"
+    }
+  }
 }

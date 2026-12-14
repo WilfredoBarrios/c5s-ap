@@ -1,4 +1,4 @@
-# C5S-AP · Consejo de asesores (borrador 0.2)
+# C5S-AP · Consejo de asesores (borrador 0.2.1)
 
 > *English version: [council-of-advisors.md](council-of-advisors.md)*
 
@@ -6,7 +6,7 @@
 
 ## 0. Estado, alcance y lo que no busca
 
-- **Estado:** borrador experimental 0.2, 12 de diciembre de 2026. **No forma parte de C5S-AP 1.0.** Se publica para implementarlo y medirlo; los comentarios van a los *issues* del repositorio.
+- **Estado:** borrador experimental 0.2.1 (la 0.2 con los arreglos de una revisión externa: sección 5, sección 8 y el CHANGELOG). **No forma parte de C5S-AP 1.0.** Se publica para implementarlo y medirlo; los comentarios van a los *issues* del repositorio.
 - **Qué es:** una extensión en la que el conocimiento de una aplicación se reparte entre varios **especialistas**, coordinados por un **asesor líder**. Cada uno es un asesor C5S-AP 1.0.
 - **Qué hereda de [C5S-AP 1.0](../spec/c5s-ap-1.0.es.md), sin repetirlo:** los roles (usuario, intérprete, asesor, interfaz, ejecutor), el sobre con `diagnostics` y `error.exit_code`, los códigos de salida, las rutas JSON Pointer, la salida JSON solo en ASCII y la entrada UTF-8 validada, `--user-lang` en cada llamada (también a cada especialista), `user_terms` con `hash`, `ask_user` con `answer`, las reglas de `next`, la regla de extensibilidad, los comandos que escriben (`--out`, `--overwrite`, escritura atómica, `data.written`), el transporte, la confidencialidad y el modelo de amenazas. Este documento solo dice lo que el Consejo agrega o precisa.
 - **Lo que 0.2 no busca:** especialistas de terceros, líderes intermedios, especialistas que hablen entre sí, ejecución en paralelo y un modo de proceso persistente (sección 15 y «Fuera de alcance»).
@@ -69,29 +69,25 @@
 
 - **El `hello` de cada especialista** lleva `data.council_card`: [directory-card.schema.json](council/schemas/directory-card.schema.json).
 - **Propiedad, capacidad y dependencia son cosas distintas:**
-  - `owns`: las secciones que controla. **La propiedad es exclusiva:** dos especialistas que reclaman la misma sección son un defecto de instalación (`CNC-OWN-002`, código de salida 8).
+  - `sections`: las secciones que controla, por nombre, cada una con su propio `schema_version`, `section_schema_hash`, `inputs` y `outputs`. Un especialista **PUEDE** ser dueño de varias secciones; la tarjeta **DEBE** listar al menos una. **La propiedad es exclusiva:** dos especialistas que reclaman la misma sección son un defecto de instalación (`CNC-OWN-002`, código de salida 8).
   - `capabilities`: lo que sabe hacer. Las capacidades **PUEDEN** coincidir entre especialistas.
-  - `inputs` y `outputs`: los puertos tipados. `inputs` dice lo que acepta de otras secciones; `outputs`, lo que producen sus secciones. El tipo de un puerto es un tipo de medio.
-- `keywords` y `not_mine` (exclusiones explícitas) ayudan a enrutar. `needs_storehouse` lista las claves del Almacén que usa, cada una con `type` y `meaning`. `section_schema` es un JSON Schema 2020-12 del contenido de sus secciones, con su `schema_version`.
+  - `inputs` y `outputs` de cada sección: los puertos tipados. `inputs` dice lo que esa sección acepta de otras secciones; `outputs`, lo que produce. El tipo de un puerto es un tipo de medio.
+- `keywords` y `not_mine` (exclusiones explícitas) ayudan a enrutar. `needs_storehouse` lista las claves del Almacén que usa, cada una con `type` y `meaning`.
+- **El esquema de la sección** (un JSON Schema 2020-12 del contenido de la sección) no va en la tarjeta: la tarjeta lleva solo su `section_schema_hash` (`sha256:` y el SHA-256 de su forma RFC 8785) y `schema_version`. El esquema completo lo da el `explain --schema <sección>` del especialista (`directory-card.schema.json#/$defs/section_schema_answer`; ejemplo: [section-schema.chart.json](council/examples/section-schema.chart.json)), y su huella **DEBE** coincidir con la de la tarjeta. Así el `hello` del líder sigue siendo pequeño con muchos especialistas.
 
 <!-- example: directory-card.plot.json -->
 ```json
 {"advisor_id": "plot", "version": "0.2.0", "area": "charts",
- "keywords": ["plot", "chart", "axis", "graph"],
- "owns": ["chart"], "not_mine": ["ode", "notebook layout"],
+ "keywords": ["plot", "chart", "axis", "graph"], "not_mine": ["ode", "notebook layout"],
  "capabilities": ["plot.2d", "plot.scatter"],
- "inputs": {"series": {"accepts": ["application/vnd.example.series+json"]}},
- "outputs": {"figure": {"type": "image/svg+xml"}},
  "needs_storehouse": [{"key": "user_lang", "type": "string", "meaning": "language of the user and of labels"}],
- "section_schema": {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
-  "required": ["plot_type", "axes"],
-  "properties": {"plot_type": {"enum": ["2d", "scatter"]},
-   "axes": {"type": "object", "required": ["x", "y"], "properties": {"x": {"type": "string"}, "y": {"type": "string"}}},
-   "title": {"type": "string"}}},
- "schema_version": "1"}
+ "sections": {"chart": {"schema_version": "1",
+  "section_schema_hash": "sha256:6cdffd6defa067a3d541c8c4ebbbc18325098748b76990447bb3ab9181a95a58",
+  "inputs": {"series": {"accepts": ["application/vnd.example.series+json"]}},
+  "outputs": {"figure": {"type": "image/svg+xml"}}}}}
 ```
 
-- **El `hello` del líder** lleva `data.council`: el directorio, con `council: "0.2"`, cada asesor con `status` (`available` o `unavailable`) y su tarjeta, y `storehouse_keys` (sección 8). Esquema: `directory-card.schema.json#/$defs/directory`; ejemplo: [directory.lead-hello.json](council/examples/directory.lead-hello.json).
+- **El `hello` del líder** lleva `data.council`: el directorio, con `council: "0.2.1"`, cada asesor con `status` (`available` o `unavailable`) y su tarjeta, y `storehouse_keys` (sección 8). Esquema: `directory-card.schema.json#/$defs/directory`; ejemplo: [directory.lead-hello.json](council/examples/directory.lead-hello.json).
 - **Lo que revela el directorio:** áreas, palabras clave, exclusiones, capacidades, puertos, claves del Almacén y formas de las secciones. Nunca el interior de un especialista (sus reglas, algoritmos o archivos).
 
 ## 6. Enrutamiento: `data.route`
@@ -122,7 +118,7 @@ Otros ejemplos: [route.ambiguous.json](council/examples/route.ambiguous.json) y 
 - La receta es un documento JSON ([council-recipe.schema.json](council/schemas/council-recipe.schema.json)) con `council_recipe: "0.2"`, `recipe_id` (un UUID que identifica el trabajo, creado por el intérprete), `revision` (un entero que el intérprete **DEBE** subir en 1 con cada cambio que escribe), `goal`, `storehouse` y `sections`.
 
 ### 7.2 Secciones
-- Cada sección es `{advisor_id, status, seal, inputs, content}`. `advisor_id` **DEBE** ser dueño de la sección (`CNC-OWN-001`, código de salida 1). `content` **DEBE** ser válido contra el `section_schema` del dueño.
+- Cada sección es `{advisor_id, status, seal, inputs, content}`. `advisor_id` **DEBE** ser dueño de la sección: el nombre de la sección es una clave de `sections` en su tarjeta (`CNC-OWN-001`, código de salida 1). `content` **DEBE** ser válido contra el esquema de esa sección (sección 5).
 - `status` es `draft`, `validated`, `ready`, `stale` o `failed` (sección 9.4). El intérprete lo escribe según las respuestas que recibe; **el líder nunca confía en él** y lo deduce de los sellos.
 
 ### 7.3 Puertos
@@ -163,8 +159,10 @@ Otros ejemplos: [route.ambiguous.json](council/examples/route.ambiguous.json) y 
 - **Claves de los especialistas:** un especialista **NO DEBE** declarar en `needs_storehouse` una clave que el líder no haya definido (`CNC-STO-004`), ni una clave del líder con otro `type` (`CNC-STO-003`); ambos son defectos de instalación (código de salida 8), y el líder lista a ese especialista como `unavailable`. `meaning` es documentación: no se compara.
 - **Quién escribe:** solo el intérprete, con las decisiones del usuario y los valores del líder. Los especialistas **NO DEBEN** escribir en él.
 - **Cambiar un valor** es una decisión nueva: el intérprete sube su `revision` (y la de la receta), y toda sección que usó la clave queda `stale` por su sello (sección 9). El sello registra además una huella del valor, así que un valor cambiado sin revisión nueva también deja esas secciones `stale`.
-- **Preguntas compartidas en una tanda:** el `status` del líder lista las claves que faltan en `storehouse_missing` y devuelve un `ask_user` de C5S-AP 1.0 por clave en `questions`, cada uno con `answer: {"via": "draft", "path": "/storehouse/<clave>"}`. El intérprete **DEBERÍA** hacerlas juntas, al principio. Ejemplo: [status.questions.json](council/examples/status.questions.json).
-- **El `ask_user` de un especialista** **DEBE** preguntar solo por claves de su `needs_storehouse` (`answer.path` `/storehouse/<clave>`) o por decisiones de sus propias secciones (`/sections/<su sección>/...`). Cualquier otra cosa es un error de protocolo (sección 12): el intérprete no le pregunta al usuario.
+- **Construir primero, preguntar después:** el líder **DEBERÍA** llenar él mismo toda clave que tenga un buen valor por defecto (`from: "lead"`; por ejemplo, el idioma del usuario desde `--user-lang`) y listar esos valores en `status.storehouse_defaults`. El usuario puede cambiarlos después, como cualquier otra decisión.
+- **Preguntas compartidas en una tanda, solo si hacen falta:** el `status` del líder lista en `storehouse_missing` solo las claves sin un buen valor por defecto, y devuelve un `ask_user` de C5S-AP 1.0 por clave en `questions`. El intérprete **DEBERÍA** hacerlas juntas, en un solo mensaje. Ejemplo: [status.questions.json](council/examples/status.questions.json).
+- **Dónde va la respuesta:** `answer: {"via": "draft", "path": "/storehouse/<clave>/value"}`: el valor de la entrada, nunca la entrada completa. Cada opción **PUEDE** llevar además `value`, con el tipo real de la clave (lo permite la regla de extensibilidad de `ask_user`); el intérprete escribe ese `value`. Si una opción no trae `value`, el líder convierte su `id` al `type` de la clave y, si no puede, la rechaza con `CNC-STO-002`.
+- **El `ask_user` de un especialista** **DEBE** preguntar solo por claves de su `needs_storehouse` (`answer.path` `/storehouse/<clave>/value`) o por decisiones de sus propias secciones (`/sections/<su sección>/...`). Cualquier otra cosa es un error de protocolo (sección 12): el intérprete no le pregunta al usuario.
 
 ## 9. Dependencias y ciclo de vida
 
@@ -231,7 +229,7 @@ stateDiagram-v2
 
 | Nivel | Quién | Qué | Errores |
 |---|---|---|---|
-| **Estructura** | Líder | La receta contra su esquema; cada `content` contra el `section_schema` de su dueño (un validador JSON Schema estándar, sin conocimiento del dominio); propiedad; puertos; tipos; claves y tipos del Almacén; sin ciclos | `CNC-OWN-*`, `CNC-DEP-*`, `CNC-STO-*`, con `path` |
+| **Estructura** | Líder | La receta contra su esquema; cada `content` contra el esquema de su sección (sección 5; un validador JSON Schema estándar, sin conocimiento del dominio); propiedad; puertos; tipos; claves y tipos del Almacén; sin ciclos | `CNC-OWN-*`, `CNC-DEP-*`, `CNC-STO-*`, con `path` |
 | **Contenido** | Cada especialista | Su sección está bien según las reglas de su área, aunque la estructura sea válida. Si pasa, el sello | Los códigos propios del especialista, con `path` |
 | **Conjunto** | Líder | Los sellos coinciden (sección 9.4); lo que cada sección usa de otra es lo que esa otra produce | `CNC-SEAL-001`, `CNC-SEAL-002` |
 | **Construible** | Líder, con los especialistas | Una **construcción de prueba** de la receta entera en una carpeta temporal, por el mismo camino que `build` salvo la publicación (sección 11) | `CNC-BLD-002`, diciendo qué sección, o qué par de secciones, no encaja |
@@ -320,7 +318,7 @@ sequenceDiagram
 ## 12. Errores y recuperación
 
 - Todo error del Consejo aparece en `diagnostics` como en C5S-AP 1.0, con `path` como JSON Pointer dentro de la receta (por ejemplo `/sections/chart/inputs/series`), y `error` es el primero, con su `exit_code`.
-- **Un especialista que responde mal** (salida que no es JSON, un sobre de otro asesor o comando, `ok: true` con un contenido que rompe su propio `section_schema`, o un `ask_user` fuera de su ámbito) es un error con `path` a su sección. El intérprete o el líder **DEBE** reintentar **una vez**; si vuelve a fallar, se detiene con `CNC-PRT-001`.
+- **Un especialista que responde mal** (salida que no es JSON, un sobre de otro asesor o comando, `ok: true` con un contenido que rompe el esquema de su propia sección, o un `ask_user` fuera de su ámbito) es un error con `path` a su sección. El intérprete o el líder **DEBE** reintentar **una vez**; si vuelve a fallar, se detiene con `CNC-PRT-001`.
 - **Un especialista ausente** cuando hay que validar o construir su sección: `CNC-AVL-002`; no se construye nada.
 
 | Código | Severidad | Código de salida | Cuándo |
@@ -397,7 +395,7 @@ sequenceDiagram
 
 1. **Dividir por contratos, no por cantidad:** dar a un especialista solo un área con reglas propias y forma de sección propia.
 2. **Mantener un solo ejecutable al principio** (`--advisor <id>` en el registro), para medir el Consejo sin el costo de distribuir procesos; separar uno o dos especialistas después, y volver a medir.
-3. **Escribir la tarjeta de cada especialista:** `owns`, `capabilities`, `inputs`, `outputs`, `needs_storehouse`, `section_schema`.
+3. **Escribir la tarjeta de cada especialista:** `capabilities`, `needs_storehouse` y `sections` (por sección: `schema_version`, `section_schema_hash`, `inputs`, `outputs`), y su `explain --schema <sección>`.
 4. **Escribir el líder:** las claves del Almacén, el enrutamiento, `status`, los cuatro niveles de validación, la construcción y la publicación.
 5. **Implementar el sello** con RFC 8785 y comprobarlo con [seal-input.ode.json](council/examples/seal-input.ode.json) y [seal.ode.json](council/examples/seal.ode.json).
 6. **Instalar el registro local** junto al líder.
