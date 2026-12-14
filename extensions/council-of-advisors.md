@@ -4,6 +4,8 @@
 
 **Author:** Wilfredo Barrios · Coding5s, Guatemala. **License:** CC BY 4.0. Schemas, examples and `check_examples.py` in [council/](council/): MIT.
 
+**What it is, for whom, and that it is optional.** The Council of advisors is an **optional extension** of C5S-AP 1.0 for suites whose knowledge does not fit in one advisor: several independent modules, each with its own team and rules, that exchange results through typed ports (for example, a math notebook where one module solves equations and another one draws charts). A **lead advisor** routes the agent's requests to **specialist advisors**, keeps the shared values in a **Storehouse**, and builds the whole work. If your software is one application with one kind of project file, you do not need it: use a single advisor ([guide](../guides/single-advisor.md)). The step-by-step guide for this mode is [guides/council.md](../guides/council.md).
+
 ## 0. Status, scope and non-goals
 
 - **Status:** experimental draft 0.2.1 (0.2 with the fixes of an external review: section 5, section 8 and the CHANGELOG). **It is not part of C5S-AP 1.0.** It is published to be implemented and measured; comments go to the repository's *issues*.
@@ -153,6 +155,8 @@ Other examples: [route.ambiguous.json](council/examples/route.ambiguous.json) an
 - **Only the lead receives the whole recipe,** to validate and build.
 
 ## 8. The Storehouse
+
+The Storehouse exists only in the Council: it holds the values that several specialists share. With a single advisor there is no Storehouse; those values live in the draft.
 
 - **Keys:** the lead defines them in `hello.data.council.storehouse_keys`, each with `key`, `type` and `meaning` (and explains them with `explain storehouse`). **The key name is the identifier.** The interpreter **MUST NOT** invent keys (`CNC-STO-001`, exit code 1).
 - **Entries:** `{value, type, meaning, revision, from, asked_by}` ([storehouse-entry.schema.json](council/schemas/storehouse-entry.schema.json)). `from` is `user` (a user decision, with `asked_by`: who needed it) or `lead` (a common value the lead supplies). `value` **MUST** match `type` (`CNC-STO-002`, exit code 1).

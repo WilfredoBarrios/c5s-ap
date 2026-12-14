@@ -1,6 +1,9 @@
 ---
 name: your-app
 description: Use when the user wants to create or change <what your software makes> with <Your App>, and also when they ask about <Your App> (what it can do, whether something is possible, what a button or option means). A request for "a <thing> of X" counts as a request to build. Works through the C5S-AP advisor of the installed version.
+license: <your license>
+metadata:
+  version: <your app version>
 ---
 
 # <Your App> (C5S-AP)

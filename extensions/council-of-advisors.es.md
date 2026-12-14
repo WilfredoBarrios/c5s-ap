@@ -4,6 +4,8 @@
 
 **Autor:** Wilfredo Barrios · Coding5s, Guatemala. **Licencia:** CC BY 4.0. Esquemas, ejemplos y `check_examples.py` en [council/](council/): MIT.
 
+**Qué es, para quién es y que es opcional.** El Consejo de asesores es una **extensión opcional** de C5S-AP 1.0 para suites cuyo conocimiento no cabe en un solo asesor: varios módulos independientes, cada uno con su propio equipo y sus reglas, que intercambian resultados por puertos tipados (por ejemplo, un cuaderno de matemáticas donde un módulo resuelve ecuaciones y otro dibuja gráficas). Un **asesor líder** dirige las peticiones del agente a **asesores especialistas**, guarda los valores compartidos en un **Almacén** y construye el trabajo completo. Si tu software es una sola aplicación con un solo tipo de archivo de proyecto, no lo necesitas: usa un asesor único ([guía](../guides/single-advisor.es.md)). La guía paso a paso de este modo es [guides/council.es.md](../guides/council.es.md).
+
 ## 0. Estado, alcance y lo que no busca
 
 - **Estado:** borrador experimental 0.2.1 (la 0.2 con los arreglos de una revisión externa: sección 5, sección 8 y el CHANGELOG). **No forma parte de C5S-AP 1.0.** Se publica para implementarlo y medirlo; los comentarios van a los *issues* del repositorio.
@@ -153,6 +155,8 @@ Otros ejemplos: [route.ambiguous.json](council/examples/route.ambiguous.json) y 
 - **Solo el líder recibe la receta entera,** para validar y construir.
 
 ## 8. El Almacén
+
+El Almacén existe solo en el Consejo: guarda los valores que comparten varios especialistas. Con un asesor único no hay Almacén; esos valores viven en el borrador.
 
 - **Claves:** el líder las define en `hello.data.council.storehouse_keys`, cada una con `key`, `type` y `meaning` (y las explica con `explain storehouse`). **El nombre de la clave es el identificador.** El intérprete **NO DEBE** inventar claves (`CNC-STO-001`, código de salida 1).
 - **Entradas:** `{value, type, meaning, revision, from, asked_by}` ([storehouse-entry.schema.json](council/schemas/storehouse-entry.schema.json)). `from` es `user` (una decisión del usuario, con `asked_by`: quién la necesitó) o `lead` (un valor común que pone el líder). `value` **DEBE** coincidir con `type` (`CNC-STO-002`, código de salida 1).
