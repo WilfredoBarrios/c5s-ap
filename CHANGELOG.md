@@ -8,6 +8,12 @@ Fixes from an external review of 0.2 (the formats of the seal, the recipe and th
 - **Build first:** the lead fills keys that have a good default (`from: "lead"`, listed in `status.storehouse_defaults`), and `status` asks only for the keys without one.
 - `check_examples.py` checks the schema hashes, ownership, each section content against its schema and the typed answers.
 
+## Repository entry for humans and AI agents
+- README (en, es) reorganized: what C5S-AP is, the two modes (Single Advisor, start here; Council of Advisors, optional extension), which one you need, whether C5S-AP fits your software, privacy, and the index with the Council at the end.
+- New `AGENTS.md` for AI agents that open the repository: how to implement C5S-AP in other software, and how to maintain this repository.
+- New guides: `guides/single-advisor.md` and `guides/council.md` (with Spanish versions).
+- Continuous integration on Linux and Windows: the schema check, the Council check and the contract test against the minimal advisor.
+
 ## C5S-AP 1.0 · privacy note
 - Section 10: the advisor uses no network, but the interpreter sees what the agent sends it; for full privacy, combine the advisor with a local model.
 - New `ROADMAP.md`: what is planned for 1.1, the Council 0.3 and later.

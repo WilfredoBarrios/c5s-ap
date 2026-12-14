@@ -4,9 +4,10 @@
 
 > *Versión en español: [README.es.md](README.es.md)*
 
-AI agents usually learn a piece of software from a skill that works like a manual: everything the software can do, loaded into the agent's context. It goes stale, it spends attention, and it invites the agent to invent options that do not exist.
+> **If you are an AI agent** and your user asked you to implement C5S-AP in their software, read [AGENTS.md](AGENTS.md) first.
 
-**C5S-AP flips that.** The skill teaches the *method*; the knowledge lives in the software, which answers the agent's questions with verified examples. And the agent does not only talk to the software: it helps the user ask for what they really need, shows them real options, and teaches them the tool while it works.
+## What it is
+AI agents usually learn a piece of software from a skill that works like a manual: everything the software can do, loaded into the agent's context. It goes stale, it spends attention, and it invites the agent to invent options that do not exist. **C5S-AP flips that.** The skill teaches the *method*; the knowledge lives in the software, in a small console program called the **advisor**, which answers the agent's questions with verified examples in a fixed JSON envelope. The agent helps the user ask for what they really need, builds a draft with the advisor, and the user finishes the work in the software's own interface.
 
 ```mermaid
 flowchart LR
@@ -19,31 +20,41 @@ flowchart LR
   U -.-> R
 ```
 
-Roles and rules: [section 1 of the specification](spec/c5s-ap-1.0.md#1-roles).
-
-## Why
 - **The agent never invents:** everything in the result was confirmed by the software.
 - **Always up to date:** the software answers with what the installed version can do.
 - **Any agent:** command line with JSON, or MCP. Each agent only needs a thin wrapper.
-- **The user's language:** the agent speaks the user's language and uses the exact interface terms the software supplies.
+- **The user's language:** the agent talks in the user's language and quotes the interface exactly as the user's screen shows it.
 - **Confidential by design:** the software only reveals what its own interface lets the user do.
 
-## Read
-| Document | What it is |
+Roles and rules: [section 1 of the specification](spec/c5s-ap-1.0.md#1-roles).
+
+## Two ways to use C5S-AP
+
+| Mode | When | Example | Guide |
+|---|---|---|---|
+| **Single Advisor** · *start here* | One application, one advisor. What almost all software needs. | Ixim Studio (synthetic data): its advisor builds a blueprint that the user finishes in Studio | [single-advisor.md](guides/single-advisor.md) · [es](guides/single-advisor.es.md) |
+| **Council of Advisors** · *optional extension* | A suite of independent modules, each with its own team and rules, connected by ports. A lead advisor coordinates specialist advisors. | K'awex (math notebook), in construction | [council.md](guides/council.md) · [es](guides/council.es.md) |
+
+The modes are not the conformance levels: in both modes, each advisor is **Core** or **Full** ([section 15.1](spec/c5s-ap-1.0.md#151-conformance-levels)).
+
+### Which one do I need?
+
+| Your software | Mode |
 |---|---|
-| [Asking Skills](asking-skills.md) · [es](asking-skills.es.md) | The pattern: roles, the four jobs of the skill, the language contract, how to measure it |
-| [C5S-AP 1.0 specification](spec/c5s-ap-1.0.md) · [es](spec/c5s-ap-1.0.es.md) | The protocol: envelope, commands, cards, errors, exit codes, confidentiality, conformance |
-| [templates/](templates/) | Wrappers to copy: `SKILL.md`, `AGENTS.md`, MCP configuration, an `about` response |
-| [schemas/1.0/](schemas/1.0/) | JSON Schemas (2020-12) of the envelope, errors, diagnostics, cards, `ask_user`, `hello`, `can` and written files, with examples and `check_schemas.py` |
-| [examples/minimal-advisor/](examples/minimal-advisor/) | A complete Core-level advisor in about 180 lines of standard-library Python, for a fictitious unit converter |
-| [contract-test/](contract-test/) | A generic contract test for any implementation (section 12 of the specification) |
-| [ADOPTERS.md](ADOPTERS.md) | Who implements C5S-AP, and their error prefixes |
-| [Council of advisors](extensions/council-of-advisors.md) · [es](extensions/council-of-advisors.es.md) · [schemas and examples](extensions/council/) | Draft 0.2, experimental, not part of 1.0: several specialist advisors with a lead advisor |
+| One team, one kind of project file or configuration | Single Advisor |
+| Several modules that could ship on their own, each with its own team and rules, exchanging results through well-defined ports | Council of Advisors |
+| Not sure | Single Advisor. It can grow into a Council later ([Council, section 17](extensions/council-of-advisors.md#17-adoption-from-one-advisor-to-a-council)) |
+
+## Is C5S-AP right for my software?
+- **Ideal fit:** software that builds or validates drafts, projects, plans or configurations with rules that can be checked without the interface. The advisor says what is possible, checks a draft and builds a file that the user opens in the interface.
+- **Partial fit:** live editors with heavy content, or systems around a live database. Use the core (`explain`, `can`, `user_terms`, and `validate` over a small facade of what the user wants to change) without forcing the whole build cycle.
+- **What C5S-AP does not try to be:** live session state, mandatory daemons, undo and redo, real-time interactive editing, cloud accounts or telemetry. The advisor is a short-lived console program that reads what it is given and answers. Planned work is in the [ROADMAP](ROADMAP.md).
+
+## Privacy
+The advisor uses no network and never needs the user's real data: a draft describes the work, not the data. The AI agent, however, sees the drafts, samples and messages it handles, and with a cloud model they travel to that service. For full privacy, combine the advisor with an agent that runs a local model ([section 10](spec/c5s-ap-1.0.md#10-security)).
 
 ## The protocol at a glance
-**General commands:** `hello`, `about`, `guide`, `capabilities`, `search`, `explain`, `can`, `try`, `validate`, `build`.
-
-**Every response uses the same envelope,** as one ASCII-only JSON object, and every command accepts `--user-lang`:
+**Every response uses the same envelope,** as one ASCII-only JSON object. Every command accepts `--user-lang` (the conversation) and, optionally, `--ui-lang` (the language of the user's screen):
 ```json
 {"c5s_ap": "1.0", "app": {"name": "your-app-advisor", "version": "1.0.0"}, "command": "explain",
  "ok": true, "data": {"cards": []}, "error": null, "ask_user": null, "diagnostics": [],
@@ -52,18 +63,22 @@ Roles and rules: [section 1 of the specification](spec/c5s-ap-1.0.md#1-roles).
 
 **Conformance levels:** **Core** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Full** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Full + MCP**.
 
-## Implement it in your software
-1. Add an advisor: a windowless console executable or mode. Start from the [minimal advisor](examples/minimal-advisor/).
-2. Write the `capabilities` map and one `explain` card per configurable element, each with an example that runs in your tests.
-3. Define a text draft format, with `validate` and `build`.
-4. Write `guide`: the method for agents and the conversation rules for your users.
-5. Pass the [contract test](contract-test/) (it validates against the [schemas](schemas/1.0/)) and your confidentiality checks.
-6. Publish thin wrappers from [templates/](templates/), and add yourself to [ADOPTERS.md](ADOPTERS.md).
-
-Details in [section 15 of the specification](spec/c5s-ap-1.0.md#15-adopting-it-in-any-software).
+## Read
+| Document | What it is |
+|---|---|
+| [AGENTS.md](AGENTS.md) | For AI agents: how to implement C5S-AP in other software, and how to maintain this repository |
+| [Single Advisor guide](guides/single-advisor.md) · [es](guides/single-advisor.es.md) | Step by step: analyze the application, implement the advisor, write the skills, propose an installer, check it |
+| [C5S-AP 1.0 specification](spec/c5s-ap-1.0.md) · [es](spec/c5s-ap-1.0.es.md) | The protocol: envelope, commands, cards, errors, exit codes, languages, confidentiality, conformance |
+| [Asking Skills](asking-skills.md) · [es](asking-skills.es.md) | The pattern behind it: roles, the four jobs of the skill, the language contract, how to measure it |
+| [templates/](templates/) | Wrappers to copy: `SKILL.md`, `AGENTS.md`, MCP configuration, an `about` response |
+| [schemas/1.0/](schemas/1.0/) | JSON Schemas (2020-12) of the envelope, errors, diagnostics, cards, `ask_user`, `hello`, `can` and written files, with examples and `check_schemas.py` |
+| [examples/minimal-advisor/](examples/minimal-advisor/) | A complete Core advisor in about 200 lines of standard-library Python, for a fictitious unit converter |
+| [contract-test/](contract-test/) | A generic contract test for any implementation (section 12 of the specification) |
+| [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Who implements C5S-AP; what is planned; what changed |
+| **Extension:** [Council of Advisors guide](guides/council.md) · [es](guides/council.es.md) · [draft 0.2.1](extensions/council-of-advisors.md) · [es](extensions/council-of-advisors.es.md) · [schemas and examples](extensions/council/) | Optional and experimental, not part of 1.0: several specialist advisors coordinated by a lead advisor |
 
 ## Status
-Version 1.0 (December 2026), corrected after an external technical review and before its archived release. First implementation: the Coding5s suite (Ixim, K'awex, K'inClass and xlsFlow), in progress. It includes JSON Schemas, a minimal advisor and a reusable contract test.
+Version 1.0, corrected after an external technical review, before its archived release. First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cite
 See [CITATION.cff](CITATION.cff).
@@ -72,6 +87,6 @@ See [CITATION.cff](CITATION.cff).
 
 ## License
 - Specification and documents: **CC BY 4.0**.
-- Schemas in [schemas/](schemas/), templates in [templates/](templates/), the minimal advisor in [examples/](examples/) and the contract test in [contract-test/](contract-test/): **MIT**, so you can use them in any project.
+- Schemas in [schemas/](schemas/), templates in [templates/](templates/), the minimal advisor in [examples/](examples/), the contract test in [contract-test/](contract-test/) and the Council's schemas, examples and checker in [extensions/council/](extensions/council/): **MIT**, so you can use them in any project.
 
 Created by **Wilfredo Barrios** · Coding5s, Guatemala · [software.coding5s.com](https://software.coding5s.com)

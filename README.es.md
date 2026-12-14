@@ -4,9 +4,10 @@
 
 > *English version: [README.md](README.md)*
 
-Los agentes de IA suelen aprender un software con una skill que funciona como manual: todo lo que el software puede hacer, cargado en la memoria del agente. Eso se desactualiza, gasta atención e invita al agente a inventar opciones que no existen.
+> **Si eres un agente de IA** y tu usuario te pidió implementar C5S-AP en su software, lee primero [AGENTS.md](AGENTS.md).
 
-**C5S-AP lo invierte.** La skill enseña el *método*; el conocimiento vive en el software, que responde las preguntas del agente con ejemplos verificados. Y el agente no solo habla con el software: ayuda al usuario a pedir lo que de verdad necesita, le muestra opciones reales y le enseña la herramienta mientras trabaja.
+## Qué es
+Los agentes de IA suelen aprender un software con una skill que funciona como manual: todo lo que el software puede hacer, cargado en la memoria del agente. Eso se desactualiza, gasta atención e invita al agente a inventar opciones que no existen. **C5S-AP lo invierte.** La skill enseña el *método*; el conocimiento vive en el software, en un pequeño programa de consola llamado **asesor**, que responde las preguntas del agente con ejemplos verificados en un sobre JSON fijo. El agente ayuda al usuario a pedir lo que de verdad necesita, arma un borrador con el asesor, y el usuario termina el trabajo en la interfaz del propio software.
 
 ```mermaid
 flowchart LR
@@ -19,31 +20,41 @@ flowchart LR
   U -.-> R
 ```
 
-Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles).
-
-## Por qué
 - **El agente nunca inventa:** todo lo que va en el resultado lo confirmó el software.
 - **Siempre al día:** el software responde con lo que sabe hacer la versión instalada.
 - **Cualquier agente:** línea de comandos con JSON, o MCP. Cada agente solo necesita una envoltura delgada.
-- **El idioma del usuario:** el agente habla en el idioma del usuario y usa los términos exactos de la interfaz que le da el software.
+- **El idioma del usuario:** el agente habla en el idioma del usuario y cita la interfaz tal como la muestra la pantalla del usuario.
 - **Confidencial por diseño:** el software solo revela lo que su propia interfaz le permite hacer al usuario.
 
-## Para leer
-| Documento | Qué es |
+Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles).
+
+## Dos formas de usar C5S-AP
+
+| Modo | Cuándo | Ejemplo | Guía |
+|---|---|---|---|
+| **Asesor único** · *empieza aquí* | Una aplicación, un asesor. Es lo que necesita casi todo el software. | Ixim Studio (datos sintéticos): su asesor arma un plano que el usuario termina en Studio | [single-advisor.es.md](guides/single-advisor.es.md) · [en](guides/single-advisor.md) |
+| **Consejo de asesores** · *extensión opcional* | Una suite de módulos independientes, cada uno con su propio equipo y sus reglas, conectados por puertos. Un asesor líder coordina a los asesores especialistas. | K'awex (cuaderno de matemáticas), en construcción | [council.es.md](guides/council.es.md) · [en](guides/council.md) |
+
+Los modos no son los niveles de conformidad: en los dos modos, cada asesor es **Básico** o **Completo** ([sección 15.1](spec/c5s-ap-1.0.es.md#151-niveles-de-conformidad)).
+
+### ¿Cuál necesito?
+
+| Tu software | Modo |
 |---|---|
-| [Skills que preguntan](asking-skills.es.md) · [en](asking-skills.md) | El patrón: roles, los cuatro trabajos de la skill, el contrato de idiomas, cómo se mide |
-| [Especificación C5S-AP 1.0](spec/c5s-ap-1.0.es.md) · [en](spec/c5s-ap-1.0.md) | El protocolo: sobre, órdenes, fichas, errores, códigos de salida, confidencialidad, conformidad |
-| [templates/](templates/) | Envolturas para copiar: `SKILL.md`, `AGENTS.md`, configuración MCP y una respuesta de `about` |
-| [schemas/1.0/](schemas/1.0/) | Los JSON Schema (2020-12) del sobre, los errores, los diagnósticos, las fichas, `ask_user`, `hello`, `can` y los archivos escritos, con ejemplos y `check_schemas.py` |
-| [examples/minimal-advisor/](examples/minimal-advisor/) | Un asesor completo de nivel Básico en unas 180 líneas de Python con la biblioteca estándar, para un conversor de unidades ficticio |
-| [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
-| [ADOPTERS.md](ADOPTERS.md) | Quién implementa C5S-AP y sus prefijos de error |
-| [Consejo de asesores](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) · [esquemas y ejemplos](extensions/council/) | Borrador 0.2, experimental, no forma parte de la 1.0: varios asesores especialistas con un asesor líder |
+| Un equipo, un tipo de archivo de proyecto o de configuración | Asesor único |
+| Varios módulos que podrían publicarse por separado, cada uno con su equipo y sus reglas, que intercambian resultados por puertos bien definidos | Consejo de asesores |
+| No estás seguro | Asesor único. Puede crecer a un Consejo después ([Consejo, sección 17](extensions/council-of-advisors.es.md#17-adopción-de-un-asesor-a-un-consejo)) |
+
+## ¿Le conviene C5S-AP a mi software?
+- **Encaje ideal:** software que construye o valida borradores, proyectos, planos o configuraciones con reglas que se pueden comprobar sin la interfaz. El asesor dice qué se puede hacer, revisa un borrador y construye un archivo que el usuario abre en la interfaz.
+- **Encaje parcial:** editores en vivo con contenido pesado, o sistemas alrededor de una base de datos viva. Usa el núcleo (`explain`, `can`, `user_terms`, y `validate` sobre una fachada pequeña de lo que el usuario quiere cambiar) sin forzar todo el ciclo de construcción.
+- **Lo que C5S-AP no intenta ser:** estado de sesión en vivo, demonios obligatorios, deshacer y rehacer, edición interactiva en tiempo real, cuentas en la nube ni telemetría. El asesor es un programa de consola de vida corta que lee lo que recibe y responde. Lo planeado está en el [ROADMAP](ROADMAP.md).
+
+## Privacidad
+El asesor no usa la red y nunca necesita los datos reales del usuario: un borrador describe el trabajo, no los datos. El agente de IA, en cambio, ve los borradores, las muestras y los mensajes que maneja, y con un modelo en la nube esos datos viajan a ese servicio. Para una privacidad total, combina el asesor con un agente que use un modelo local ([sección 10](spec/c5s-ap-1.0.es.md#10-seguridad)).
 
 ## El protocolo en breve
-**Órdenes generales:** `hello`, `about`, `guide`, `capabilities`, `search`, `explain`, `can`, `try`, `validate`, `build`.
-
-**Todas las respuestas usan el mismo sobre,** como un solo objeto JSON solo ASCII, y toda orden acepta `--user-lang`:
+**Todas las respuestas usan el mismo sobre,** como un solo objeto JSON solo ASCII. Toda orden acepta `--user-lang` (la conversación) y, de forma opcional, `--ui-lang` (el idioma de la pantalla del usuario):
 ```json
 {"c5s_ap": "1.0", "app": {"name": "your-app-advisor", "version": "1.0.0"}, "command": "explain",
  "ok": true, "data": {"cards": []}, "error": null, "ask_user": null, "diagnostics": [],
@@ -52,18 +63,22 @@ Roles y reglas: [sección 1 de la especificación](spec/c5s-ap-1.0.es.md#1-roles
 
 **Niveles de conformidad:** **Básico** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Completo** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Completo + MCP**.
 
-## Impleméntalo en tu software
-1. Agrega un asesor: un ejecutable o un modo de consola sin ventanas. Empieza con el [asesor mínimo](examples/minimal-advisor/).
-2. Escribe el mapa `capabilities` y una ficha `explain` por cada elemento configurable, cada una con un ejemplo que se ejecuta en tus pruebas.
-3. Define un formato de borrador en texto, con `validate` y `build`.
-4. Escribe `guide`: el método para los agentes y las reglas de conversación con tus usuarios.
-5. Pasa la [prueba de contrato](contract-test/) (valida contra los [esquemas](schemas/1.0/)) y tus comprobaciones de confidencialidad.
-6. Publica envolturas delgadas a partir de [templates/](templates/) y agrégate a [ADOPTERS.md](ADOPTERS.md).
-
-Detalles en la [sección 15 de la especificación](spec/c5s-ap-1.0.es.md#15-adoptarlo-en-cualquier-software).
+## Para leer
+| Documento | Qué es |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Para agentes de IA: cómo implementar C5S-AP en otro software y cómo mantener este repositorio |
+| [Guía del Asesor único](guides/single-advisor.es.md) · [en](guides/single-advisor.md) | Paso a paso: analizar la aplicación, implementar el asesor, escribir las skills, proponer un instalador, comprobarlo |
+| [Especificación C5S-AP 1.0](spec/c5s-ap-1.0.es.md) · [en](spec/c5s-ap-1.0.md) | El protocolo: sobre, órdenes, fichas, errores, códigos de salida, idiomas, confidencialidad, conformidad |
+| [Skills que preguntan](asking-skills.es.md) · [en](asking-skills.md) | El patrón de fondo: roles, los cuatro trabajos de la skill, el contrato de idiomas, cómo se mide |
+| [templates/](templates/) | Envolturas para copiar: `SKILL.md`, `AGENTS.md`, configuración MCP y una respuesta de `about` |
+| [schemas/1.0/](schemas/1.0/) | Los JSON Schema (2020-12) del sobre, los errores, los diagnósticos, las fichas, `ask_user`, `hello`, `can` y los archivos escritos, con ejemplos y `check_schemas.py` |
+| [examples/minimal-advisor/](examples/minimal-advisor/) | Un asesor completo de nivel Básico en unas 200 líneas de Python con la biblioteca estándar, para un conversor de unidades ficticio |
+| [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
+| [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Quién implementa C5S-AP; qué está planeado; qué cambió |
+| **Extensión:** [Guía del Consejo de asesores](guides/council.es.md) · [en](guides/council.md) · [borrador 0.2.1](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) · [esquemas y ejemplos](extensions/council/) | Opcional y experimental, no forma parte de la 1.0: varios asesores especialistas coordinados por un asesor líder |
 
 ## Estado
-Versión 1.0 (diciembre de 2026), corregida después de una revisión técnica externa y antes de su publicación archivada. Primera implementación: la suite Coding5s (Ixim, K'awex, K'inClass y xlsFlow), en desarrollo. Incluye los JSON Schema, un asesor mínimo y una prueba de contrato reutilizable.
+Versión 1.0, corregida después de una revisión técnica externa, antes de su publicación archivada. Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cómo citar
 Ver [CITATION.cff](CITATION.cff).
@@ -72,6 +87,6 @@ Ver [CITATION.cff](CITATION.cff).
 
 ## Licencia
 - Especificación y documentos: **CC BY 4.0**.
-- Esquemas de [schemas/](schemas/), plantillas de [templates/](templates/), el asesor mínimo de [examples/](examples/) y la prueba de contrato de [contract-test/](contract-test/): **MIT**, para que los uses en cualquier proyecto.
+- Esquemas de [schemas/](schemas/), plantillas de [templates/](templates/), el asesor mínimo de [examples/](examples/), la prueba de contrato de [contract-test/](contract-test/) y los esquemas, ejemplos y el comprobador del Consejo en [extensions/council/](extensions/council/): **MIT**, para que los uses en cualquier proyecto.
 
 Creado por **Wilfredo Barrios** · Coding5s, Guatemala · [software.coding5s.com](https://software.coding5s.com)
