@@ -47,11 +47,11 @@ Los modos no son los niveles de conformidad: en los dos modos, cada asesor es **
 
 ## ¿Le conviene C5S-AP a mi software?
 - **Encaje ideal:** software que construye o valida borradores, proyectos, planos o configuraciones con reglas que se pueden comprobar sin la interfaz. El asesor dice qué se puede hacer, revisa un borrador y construye un archivo que el usuario abre en la interfaz.
-- **Encaje parcial:** editores en vivo con contenido pesado, o sistemas alrededor de una base de datos viva. Usa el núcleo (`explain`, `can`, `user_terms`, y `validate` sobre una fachada pequeña de lo que el usuario quiere cambiar) sin forzar todo el ciclo de construcción.
+- **Encaje parcial:** editores en vivo con contenido pesado (por ejemplo, un editor de arrastrar y soltar sin archivo de proyecto guardado), o sistemas alrededor de una base de datos viva. Usa el núcleo (`explain`, `can`, `user_terms`, y `validate` sobre una fachada pequeña de lo que el usuario quiere cambiar) sin forzar todo el ciclo de construcción.
 - **Lo que C5S-AP no intenta ser:** estado de sesión en vivo, demonios obligatorios, deshacer y rehacer, edición interactiva en tiempo real, cuentas en la nube ni telemetría. El asesor es un programa de consola de vida corta que lee lo que recibe y responde. Lo planeado está en el [ROADMAP](ROADMAP.md).
 
 ## Privacidad
-El asesor no usa la red y nunca necesita los datos reales del usuario: un borrador describe el trabajo, no los datos. El agente de IA, en cambio, ve los borradores, las muestras y los mensajes que maneja, y con un modelo en la nube esos datos viajan a ese servicio. Para una privacidad total, combina el asesor con un agente que use un modelo local ([sección 10](spec/c5s-ap-1.0.es.md#10-seguridad)).
+El asesor no usa la red. En muchas aplicaciones un borrador describe el trabajo, no los datos; en otras lleva nombres reales (los docentes de un horario, por ejemplo), y entonces el usuario debe saber que el agente los ve. El agente de IA, en cambio, ve los borradores, las muestras y los mensajes que maneja, y con un modelo en la nube esos datos viajan a ese servicio. Para una privacidad total, combina el asesor con un agente que use un modelo local ([sección 10](spec/c5s-ap-1.0.es.md#10-seguridad)).
 
 ## El protocolo en breve
 **Todas las respuestas usan el mismo sobre,** como un solo objeto JSON solo ASCII. Toda orden acepta `--user-lang` (la conversación) y, de forma opcional, `--ui-lang` (el idioma de la pantalla del usuario):

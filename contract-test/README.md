@@ -23,7 +23,7 @@ A generic, dependency-free contract test for any software that implements **C5S-
 **When `hello` declares `full`:**
 - Everything valid builds: every card draft that passes `validate` also passes `build`, `sample` and `preview` (each one if it exists), and `data.written` matches the files (bytes and SHA-256).
 - Writing again over existing files without `--overwrite` exits with 7, for `build`, `sample` and `preview`.
-- A seeded draft (with a fictitious secret) never gets the secret back in `validate` or `try`.
+- A seeded draft never gets the secret back in `validate` or `try`. You pass a valid draft with the marker `{SECRET}` inside one value; the test replaces it with a fictitious secret.
 - A draft that must fail is rejected, with its `path`.
 
 ## Use

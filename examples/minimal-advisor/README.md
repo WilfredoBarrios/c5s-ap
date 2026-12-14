@@ -1,6 +1,6 @@
 # Minimal advisor (Core level)
 
-A complete C5S-AP 1.0 advisor at the **Core** level, in about 180 lines of standard-library Python. It advises on a fictitious unit converter, *Tiny Units*: no real application is involved. Use it as a starting point for your own advisor, and as a template for `guide` and `capabilities`.
+A complete C5S-AP 1.0 advisor at the **Core** level, in about 200 lines of standard-library Python. It advises on a fictitious unit converter, *Tiny Units*: no real application is involved. Use it as a starting point for your own advisor, and as a template for `guide` and `capabilities`.
 
 | Command | What it returns |
 |---|---|

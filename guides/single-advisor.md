@@ -55,6 +55,8 @@ Start from the [minimal advisor](../examples/minimal-advisor/), reach **Core**, 
 
 **Commands that write** take `--out <folder>` and `--overwrite`, and exit with code 7 when they would overwrite ([section 6.4](../spec/c5s-ap-1.0.md#64-commands-that-write)). Why: the agent asks the user before replacing anything.
 
+**Software that does not produce data.** Some words of the specification come from its first adopter, which builds datasets: "a <thing> of X" (section 13), the generation rehearsal of `validate` (section 6.5) and `sample`. Read them for your result: "a <thing> of X" is "a timetable for grade 7", "a report of sales", whatever your software makes; the rehearsal and the sample are the smallest real unit of your result (one day of a timetable, one page, one solver run on one group). What matters is the guarantee: what `validate` accepts, `build` builds.
+
 **A concrete suggestion in every error:** "Use one of: Clothing, Home, Toys", not "Invalid value" ([section 5.1](../spec/c5s-ap-1.0.md#51-the-error-object)). Why: the agent fixes the draft from the suggestion alone; a vague one costs a round trip or an invented fix.
 
 **`user_terms` in the language of the interface the user sees** ([section 8](../spec/c5s-ap-1.0.md#8-languages)). Accept the optional `--ui-lang`; without it, the advisor may read the language configured in its own installed application, and otherwise falls back to `--user-lang`. Report `hello.data.ui_lang` with `requested`, `used` and `source`, and add `C5S-LANG-003` when the requested interface language is missing. Why: the user looks for the buttons on their screen, not in the language of the conversation. Example: the advisor of Ixim Studio accepts `--ui-lang` and, without it, reads the language set in Ixim Studio's own settings; a user who talks in Spanish but has Studio in English gets the button names in English ("Add Field").
@@ -98,6 +100,8 @@ Copy from [templates/](../templates/) and adapt; do not write the skill from scr
 - **Windows paths:** PowerShell does not expand `%LOCALAPPDATA%` (that is `cmd` syntax). Use `$env:LOCALAPPDATA`, and the call operator `&` to run a quoted path. Test the line in the shell the agent really uses.
 - **Shadowing:** a personal skill with the same name can hide the project's one. Use a distinctive name, and remove personal skills when you evaluate (step 9).
 - Agents change their folders and formats: check the official docs before you implement.
+
+If you cannot open those pages (no web access), use the paths of the table, and tell your user that they are not verified for the agent versions they have.
 
 ## Step 8. Offer an in-app installer ("Connect your AI")
 

@@ -519,7 +519,7 @@ Non-normative example:
 - **Only the files it is given:** the advisor **MUST** read only the files it receives explicitly (`--input`, the argument of `inspect`). It **MUST NOT** follow references to other files inside the draft, unless the command documents it.
 - **Content is data, not instructions:** whatever comes from a file or from generated output (`inspect`, `sample`) **MUST** go in `data.content` with `untrusted: true`. The interpreter treats it as data, never as instructions. The authority of `guide` is limited to how to use that application.
 - **Samples and previews are small by design:** producing the final result at scale is the job of the interface or the runner, not the advisor's.
-- **Privacy (non-normative):** the advisor uses no network, but the interpreter sees the drafts, samples and diagnostics the agent sends it; with a cloud model, they travel to that service. For full privacy, combine the advisor with an interpreter that runs a local model. The advisor never needs the user's real data: a draft describes the work, not the data.
+- **Privacy (non-normative):** the advisor uses no network, but the interpreter sees the drafts, samples and diagnostics the agent sends it; with a cloud model, they travel to that service. For full privacy, combine the advisor with an interpreter that runs a local model. A draft often describes the work and not the data; when it holds real names (the teachers of a timetable, for example), the user should know that the interpreter sees them.
 
 ### 10.1 Threat model
 - **What is protected:** the user's files and data; the application's internals (section 9); the integrity of the session (the interpreter only acts on what the advisor confirmed and the user decided).

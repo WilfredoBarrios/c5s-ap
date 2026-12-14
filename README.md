@@ -47,11 +47,11 @@ The modes are not the conformance levels: in both modes, each advisor is **Core*
 
 ## Is C5S-AP right for my software?
 - **Ideal fit:** software that builds or validates drafts, projects, plans or configurations with rules that can be checked without the interface. The advisor says what is possible, checks a draft and builds a file that the user opens in the interface.
-- **Partial fit:** live editors with heavy content, or systems around a live database. Use the core (`explain`, `can`, `user_terms`, and `validate` over a small facade of what the user wants to change) without forcing the whole build cycle.
+- **Partial fit:** live editors with heavy content (for example a drag-and-drop editor with no saved project file), or systems around a live database. Use the core (`explain`, `can`, `user_terms`, and `validate` over a small facade of what the user wants to change) without forcing the whole build cycle.
 - **What C5S-AP does not try to be:** live session state, mandatory daemons, undo and redo, real-time interactive editing, cloud accounts or telemetry. The advisor is a short-lived console program that reads what it is given and answers. Planned work is in the [ROADMAP](ROADMAP.md).
 
 ## Privacy
-The advisor uses no network and never needs the user's real data: a draft describes the work, not the data. The AI agent, however, sees the drafts, samples and messages it handles, and with a cloud model they travel to that service. For full privacy, combine the advisor with an agent that runs a local model ([section 10](spec/c5s-ap-1.0.md#10-security)).
+The advisor uses no network. In many applications a draft describes the work, not the data; in others it holds real names (the teachers of a timetable, for example), and then the user should know that the agent sees them. The AI agent, however, sees the drafts, samples and messages it handles, and with a cloud model they travel to that service. For full privacy, combine the advisor with an agent that runs a local model ([section 10](spec/c5s-ap-1.0.md#10-security)).
 
 ## The protocol at a glance
 **Every response uses the same envelope,** as one ASCII-only JSON object. Every command accepts `--user-lang` (the conversation) and, optionally, `--ui-lang` (the language of the user's screen):

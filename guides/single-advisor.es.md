@@ -55,6 +55,8 @@ Parte del [asesor mínimo](../examples/minimal-advisor/), llega a **Básico** (C
 
 **Las órdenes que escriben** reciben `--out <carpeta>` y `--overwrite`, y salen con el código 7 cuando sobrescribirían ([sección 6.4](../spec/c5s-ap-1.0.es.md#64-órdenes-que-escriben)). Por qué: el agente le pregunta al usuario antes de reemplazar algo.
 
+**Software que no produce datos.** Algunas palabras de la especificación vienen de su primer adoptante, que construye datasets: «un <cosa> de X» (sección 13), el ensayo de generación de `validate` (sección 6.5) y `sample`. Léelas para tu resultado: «un <cosa> de X» es «un horario para séptimo grado», «un informe de ventas», lo que haga tu software; el ensayo y la muestra son la unidad real más pequeña de tu resultado (un día de un horario, una página, una corrida del solver sobre un grupo). Lo que importa es la garantía: lo que `validate` acepta, `build` lo construye.
+
 **Una sugerencia concreta en cada error:** «Use one of: Clothing, Home, Toys», no «Invalid value» ([sección 5.1](../spec/c5s-ap-1.0.es.md#51-el-objeto-de-error)). Por qué: el agente corrige el borrador solo con la sugerencia; una vaga cuesta una vuelta más o una corrección inventada.
 
 **`user_terms` en el idioma de la interfaz que ve el usuario** ([sección 8](../spec/c5s-ap-1.0.es.md#8-idiomas)). Acepta el opcional `--ui-lang`; sin él, el asesor puede leer el idioma configurado en su propia aplicación instalada, y si no, usa `--user-lang`. Informa `hello.data.ui_lang` con `requested`, `used` y `source`, y añade `C5S-LANG-003` cuando falta el idioma de interfaz pedido. Por qué: el usuario busca los botones en su pantalla, no en el idioma de la conversación. Ejemplo: el asesor de Ixim Studio acepta `--ui-lang` y, sin él, lee el idioma puesto en la configuración del propio Ixim Studio; un usuario que habla en español pero tiene Studio en inglés recibe los nombres de los botones en inglés («Add Field»).
@@ -98,6 +100,8 @@ Copia de [templates/](../templates/) y adapta; no escribas la skill desde cero. 
 - **Rutas en Windows:** PowerShell no expande `%LOCALAPPDATA%` (esa es sintaxis de `cmd`). Usa `$env:LOCALAPPDATA`, y el operador de llamada `&` para ejecutar una ruta entre comillas. Prueba la línea en la consola que de verdad usa el agente.
 - **Sombra:** una skill personal con el mismo nombre puede ocultar la del proyecto. Usa un nombre distintivo, y quita las skills personales cuando evalúes (paso 9).
 - Los agentes cambian sus carpetas y formatos: revisa su documentación oficial antes de implementar.
+
+Si no puedes abrir esas páginas (sin acceso a la web), usa las rutas de la tabla y dile a tu usuario que no están verificadas para las versiones de agente que tiene.
 
 ## Paso 8. Ofrece un instalador dentro de la aplicación («Conecta tu IA»)
 
