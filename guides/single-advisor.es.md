@@ -38,7 +38,7 @@ Parte del [asesor mínimo](../examples/minimal-advisor/), llega a **Básico** (C
 | Nivel | Orden | Errores típicos |
 |---|---|---|
 | Básico | `hello` | Cargar el motor para responder; devolver todos los textos de la interfaz en vez de los términos que usa el asesor |
-| Básico | `about` | Ofrecerlo sin que lo pidan ([sección 16](../spec/c5s-ap-1.0.es.md#16-cuando-el-usuario-pregunta-cómo-funciona-esto)) |
+| Opcional | `about` | Ofrecerlo sin que lo pidan si se implementa ([sección 16](../spec/c5s-ap-1.0.es.md#16-cuando-el-usuario-pregunta-cómo-funciona-esto)) |
 | Básico | `guide` | Dejar reglas de método en la skill en vez de aquí; olvidar `--user-lang` en cada llamada |
 | Básico | `capabilities` | Temas con nombres de módulos internos en vez de áreas de la interfaz |
 | Básico | `explain` | Ejemplos escritos a mano que nunca corrieron; `rules` que describen mecanismos ([sección 7](../spec/c5s-ap-1.0.es.md#7-la-ficha-explain)) |

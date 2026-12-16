@@ -15,6 +15,7 @@ A generic, dependency-free contract test for any software that implements **C5S-
 - `next` never suggests `build` or `sample` after a failed `validate` or `try`, and never suggests a command that needs a draft in a response to a command without one.
 - Card examples are verified and written in the current `draft_version` (`hello.data.draft.current`).
 - `hello.data.capabilities_hash` equals the hash of `capabilities`.
+- `about` is optional (section 16): if the advisor implements it, it is checked like any other Core command; returning exit code 2 (unknown command) is accepted.
 - Unknown commands and unknown items fail.
 - The same command gives the same JSON twice, apart from `elapsed_ms`.
 - With the in-process runner, no command reads standard input or opens a network connection.

@@ -43,7 +43,7 @@
 
 | Profile | Requires |
 |---|---|
-| **Specialist** | C5S-AP 1.0 Core (`hello`, `about`, `guide`, `capabilities`, `explain`), plus `validate` and `try` of its sections (sections 9 and 10), plus `build` of its sections when the lead asks (section 11). Its `hello` carries `data.council_card` (section 5) |
+| **Specialist** | C5S-AP 1.0 Core (`hello`, `guide`, `capabilities`, `explain`), plus `validate` and `try` of its sections (sections 9 and 10), plus `build` of its sections when the lead asks (section 11). Its `hello` carries `data.council_card` (section 5) |
 | **Lead** | C5S-AP 1.0 Full, plus `status` (section 11.5), `data.route` in `search` (section 6) and `data.council` in `hello` (section 5); `validate` and `build` work on the whole recipe |
 
 - **Level `full+council`:** the lead meets the Lead profile and every specialist of its local registry meets the Specialist profile. The lead's `hello` declares `"conformance": "full+council"`; a specialist's declares `core`, because its `validate`, `try` and `build` only cover its own sections. This corrects draft 0.1, which asked specialists for "Core with `validate`".

@@ -43,7 +43,7 @@
 
 | Perfil | Requiere |
 |---|---|
-| **Especialista** | Núcleo de C5S-AP 1.0 (`hello`, `about`, `guide`, `capabilities`, `explain`), más `validate` y `try` de sus secciones (secciones 9 y 10), más `build` de sus secciones cuando el líder lo pide (sección 11). Su `hello` lleva `data.council_card` (sección 5) |
+| **Especialista** | Núcleo de C5S-AP 1.0 (`hello`, `guide`, `capabilities`, `explain`), más `validate` y `try` de sus secciones (secciones 9 y 10), más `build` de sus secciones cuando el líder lo pide (sección 11). Su `hello` lleva `data.council_card` (sección 5) |
 | **Líder** | Completo de C5S-AP 1.0, más `status` (sección 11.5), `data.route` en `search` (sección 6) y `data.council` en `hello` (sección 5); `validate` y `build` trabajan sobre la receta entera |
 
 - **Nivel `full+council`:** el líder cumple el perfil Líder y cada especialista de su registro local cumple el perfil Especialista. El `hello` del líder declara `"conformance": "full+council"`; el de un especialista declara `core`, porque su `validate`, `try` y `build` solo cubren sus propias secciones. Esto corrige el borrador 0.1, que pedía a los especialistas «Núcleo con `validate`».

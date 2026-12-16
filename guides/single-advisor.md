@@ -38,7 +38,7 @@ Start from the [minimal advisor](../examples/minimal-advisor/), reach **Core**, 
 | Level | Command | Typical mistakes |
 |---|---|---|
 | Core | `hello` | Loading the engine to answer; returning every interface string instead of the terms the advisor uses |
-| Core | `about` | Offering it unprompted ([section 16](../spec/c5s-ap-1.0.md#16-when-the-user-asks-how-does-this-work)) |
+| Optional | `about` | Offering it unprompted if implemented ([section 16](../spec/c5s-ap-1.0.md#16-when-the-user-asks-how-does-this-work)) |
 | Core | `guide` | Leaving method rules in the skill instead of here; forgetting `--user-lang` in every call |
 | Core | `capabilities` | Topics named after internal modules instead of interface areas |
 | Core | `explain` | Hand-written examples that never ran; `rules` that describe mechanisms ([section 7](../spec/c5s-ap-1.0.md#7-the-card-explain)) |

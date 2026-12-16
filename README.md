@@ -61,7 +61,7 @@ The advisor uses no network. The AI agent, however, sees the drafts, samples and
  "user_terms": {"lang": "es", "hash": "4be1c0d2", "terms": {}}, "next": ["explain"], "elapsed_ms": 12}
 ```
 
-**Conformance levels:** **Core** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Full** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Full + MCP**.
+**Conformance levels:** **Core** (`hello`, `guide`, `capabilities`, `explain`) → **Full** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Full + MCP** (`about` is optional at every level).
 
 ## Read
 | Document | What it is |

@@ -5,8 +5,8 @@ A complete C5S-AP 1.0 advisor at the **Core** level, in about 200 lines of stand
 | Command | What it returns |
 |---|---|
 | `hello` | Protocol versions, level, limits, `user_lang`, `capabilities_hash`, draft versions and the full `user_terms` with its `hash` |
-| `about` | What C5S-AP is (for when the user asks) |
-| `guide` | The method for the agent, including `--user-lang` in every call and the `about` rule |
+| `about` | Optional: what C5S-AP is (shown here as an example for when the user asks) |
+| `guide` | The method for the agent, including `--user-lang` in every call and the optional `about` rule |
 | `capabilities` | The map of topics and its `hash` |
 | `explain <item...>` | Cards with verified examples (`length`, `mass`, `decimals`) |
 

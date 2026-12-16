@@ -226,13 +226,21 @@ class Contract:
         if isinstance(ui, dict) and ui.get("source") == "app_settings":
             self.ui_default = str(ui.get("used", "")).lower() or None
         level = data.get("conformance", "core")
-        cases = [["hello"], ["about"], ["guide"], ["capabilities"], ["explain"] + list(items)]
+        cases = [["hello"], ["guide"], ["capabilities"], ["explain"] + list(items)]
         cases += [["explain", item] for item in items] + [list(c) for c in extra_cases]
         self.run([c + lang for c in cases], env=no_env)
-        for case in cases[:5]:                          # without any language: C5S-LANG-001
+        for case in cases[:4]:                          # without any language: C5S-LANG-001
             env_ = self.call(case, env=no_env)
             if env_ and "C5S-LANG-001" not in [d.get("code") for d in env_.get("diagnostics", [])]:
                 problems.append(f"{' '.join(case)}: no --user-lang and no C5S-LANG-001 warning (section 8)")
+        about_env = self.call(["about"] + lang, env=no_env)
+        if about_env and about_env.get("ok"):           # optional command (section 16): check when implemented
+            self.run([["about"] + lang], env=no_env)
+            no_lang_about = self.call(["about"], env=no_env)
+            if no_lang_about and "C5S-LANG-001" not in [d.get("code") for d in no_lang_about.get("diagnostics", [])]:
+                problems.append("about: no --user-lang and no C5S-LANG-001 warning (section 8)")
+        elif about_env and (about_env.get("error") or {}).get("exit_code") != 2:
+            problems.append("about: failed with an exit code other than 2 (section 16)")
         self.call(["hello", "--user-lang", "qaa"], env=no_env)   # private-use tag: C5S-LANG-002 unless it exists
         if isinstance(ui, dict):                        # the optional --ui-lang (section 8)
             self._ui_lang(items, lang, no_env)

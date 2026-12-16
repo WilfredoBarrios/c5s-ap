@@ -171,7 +171,7 @@ The pattern does not depend on a particular protocol, but it needs one. **C5S-AP
 | Command | Purpose |
 |---|---|
 | `hello --user-lang xx` | Greeting: application, versions, user language and first step |
-| `about` | What C5S-AP is, for when the user asks how this works |
+| `about` | Optional: what C5S-AP is, for when the user asks how this works |
 | `guide` | How to work with this application and with the user |
 | `capabilities` | The map of what it can do |
 | `search "<intent>"` | From an intent to what serves (3–5 results) |
@@ -257,7 +257,7 @@ Nothing in the pattern is specific to one domain. A synthetic data generator, a 
 
 | Level | Commands |
 |---|---|
-| **Core** | `hello`, `about`, `guide`, `capabilities`, `explain` |
+| **Core** | `hello`, `guide`, `capabilities`, `explain` |
 | **Full** | core + `search`, `can`, `try`, `validate`, `build` |
 | **Full + MCP** | full + an MCP server mode on the same code |
 
@@ -273,7 +273,7 @@ Error codes use your own 2–4 letter prefix. Commands of your own use the same 
 
 ## 13. "How does this work?"
 
-A user who watches an agent work with C5S-AP software may ask how it is done. The agent then calls `about` and explains it in the user's language, in a few lines: what C5S-AP is, how the three parties work together, that any software can implement it, and the link to the specification. The agent only does this **when the user asks**: the advisory session is never turned into advertising.
+A user who watches an agent work with C5S-AP software may ask how it is done. An application that chooses to implement the optional `about` command lets the agent answer in the user's language, in a few lines: what C5S-AP is, how the three parties work together, that any software can implement it, and the link to the specification. The agent only does this **when the user asks**: the advisory session is never turned into advertising, and implementing `about` is entirely optional.
 
 ## 14. Status
 

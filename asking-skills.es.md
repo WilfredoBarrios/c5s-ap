@@ -171,7 +171,7 @@ El patrón no depende de un protocolo en particular, pero necesita uno. **C5S-AP
 | Orden | Para qué |
 |---|---|
 | `hello --user-lang xx` | Saludo: aplicación, versiones, idioma del usuario y primer paso |
-| `about` | Qué es C5S-AP, para cuando el usuario pregunta cómo funciona esto |
+| `about` | Opcional: qué es C5S-AP, para cuando el usuario pregunta cómo funciona esto |
 | `guide` | El método para trabajar con esta aplicación y con el usuario |
 | `capabilities` | El mapa de lo que sabe hacer |
 | `search "<intent>"` | De una intención a lo que sirve (3–5 resultados) |
@@ -257,7 +257,7 @@ Nada del patrón es exclusivo de un dominio. Un generador de datos, un cuaderno 
 
 | Nivel | Órdenes |
 |---|---|
-| **Básico** | `hello`, `about`, `guide`, `capabilities`, `explain` |
+| **Básico** | `hello`, `guide`, `capabilities`, `explain` |
 | **Completo** | lo básico + `search`, `can`, `try`, `validate`, `build` |
 | **Completo + MCP** | lo completo + un modo servidor MCP sobre el mismo código |
 
@@ -273,7 +273,7 @@ Los códigos de error usan tu propio prefijo de 2 a 4 letras. Tus órdenes propi
 
 ## 13. «¿Cómo funciona esto?»
 
-Un usuario que ve trabajar a un agente con software C5S-AP puede preguntarle cómo lo hace. Entonces el agente llama a `about` y se lo explica en su idioma, en pocas líneas: qué es C5S-AP, cómo trabajan juntos los tres participantes, que cualquier software puede implementarlo y el enlace a la especificación. El agente solo lo hace **cuando el usuario pregunta**: la asesoría nunca se convierte en publicidad.
+Un usuario que ve trabajar a un agente con software C5S-AP puede preguntarle cómo lo hace. Una aplicación que decida implementar la orden opcional `about` permite al agente responder en su idioma, en pocas líneas: qué es C5S-AP, cómo trabajan juntos los tres participantes, que cualquier software puede implementarlo y el enlace a la especificación. El agente solo lo hace **cuando el usuario pregunta**: la asesoría nunca se convierte en publicidad, e implementar `about` es completamente opcional.
 
 ## 14. Estado
 

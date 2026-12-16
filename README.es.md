@@ -61,7 +61,7 @@ El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las mues
  "user_terms": {"lang": "es", "hash": "4be1c0d2", "terms": {}}, "next": ["explain"], "elapsed_ms": 12}
 ```
 
-**Niveles de conformidad:** **Básico** (`hello`, `about`, `guide`, `capabilities`, `explain`) → **Completo** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Completo + MCP**.
+**Niveles de conformidad:** **Básico** (`hello`, `guide`, `capabilities`, `explain`) → **Completo** (+ `search`, `can`, `try`, `validate`, `build`, `draft format`, `draft example`) → **Completo + MCP** (`about` es opcional en todos los niveles).
 
 ## Para leer
 | Documento | Qué es |
