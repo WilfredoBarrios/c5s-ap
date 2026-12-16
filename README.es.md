@@ -74,7 +74,7 @@ El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las mues
 | [templates/](templates/) | Envolturas para copiar: `SKILL.md`, `AGENTS.md`, configuración MCP y una respuesta de `about` |
 | [schemas/1.0/](schemas/1.0/) | Los JSON Schema (2020-12) del sobre, los errores, los diagnósticos, las fichas, `ask_user`, `hello`, `can` y los archivos escritos, con ejemplos y `check_schemas.py` |
 | [examples/minimal-advisor/](examples/minimal-advisor/) | Un asesor completo de nivel Básico en unas 200 líneas de Python con la biblioteca estándar, para un conversor de unidades ficticio |
-| [examples/full-advisor/](examples/full-advisor/) | Un asesor completo de nivel Completo (`search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, escritura atómica, código 7) en Python con la biblioteca estándar |
+| [examples/full-advisor/](examples/full-advisor/) | Un asesor de referencia de nivel Completo (`search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, escritura atómica, código 7) en Python con la biblioteca estándar |
 | [examples/mcp-bridge/](examples/mcp-bridge/) | Un puente genérico C5S-AP → MCP sobre stdio en Python sin dependencias que expone cualquier asesor CLI como servidor MCP (sección 3.2) |
 | [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
 | [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Quién implementa C5S-AP; qué está planeado; qué cambió |
@@ -82,7 +82,7 @@ El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las mues
 | [research_lab/](research_lab/) | Experimentos alrededor de C5S-AP (sesiones por rondas, visor de sesión, instalador de skills, sesiones sintéticas). No forma parte de la especificación |
 
 ## Estado
-Versión 1.0, corregida después de una revisión técnica externa, publicada y archivada en Zenodo (DOI abajo). Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
+Versión 1.0, corregida después de una revisión técnica externa, lista para publicar. La copia archivada en Zenodo y su DOI llegan con la publicación. Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cómo citar
 Ver [CITATION.cff](CITATION.cff).
@@ -93,6 +93,6 @@ DOI: (se asigna al publicar)
 
 ## Licencia
 - Especificación y documentos: **CC BY 4.0**.
-- Esquemas de [schemas/](schemas/), plantillas de [templates/](templates/), el asesor mínimo de [examples/](examples/), la prueba de contrato de [contract-test/](contract-test/) y los esquemas, ejemplos y el comprobador del Consejo en [extensions/council/](extensions/council/): **MIT**, para que los uses en cualquier proyecto.
+- Esquemas de [schemas/](schemas/), plantillas de [templates/](templates/), los ejemplos de [examples/](examples/) (asesor mínimo, asesor de referencia de nivel Completo y puente MCP), la prueba de contrato de [contract-test/](contract-test/) y los esquemas, ejemplos y el comprobador del Consejo en [extensions/council/](extensions/council/): **MIT**, para que los uses en cualquier proyecto.
 
 Creado por **Wilfredo Barrios** · Coding5s, Guatemala · [software.coding5s.com](https://software.coding5s.com)

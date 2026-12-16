@@ -74,7 +74,7 @@ The advisor uses no network. The AI agent, however, sees the drafts, samples and
 | [templates/](templates/) | Wrappers to copy: `SKILL.md`, `AGENTS.md`, MCP configuration, an `about` response |
 | [schemas/1.0/](schemas/1.0/) | JSON Schemas (2020-12) of the envelope, errors, diagnostics, cards, `ask_user`, `hello`, `can` and written files, with examples and `check_schemas.py` |
 | [examples/minimal-advisor/](examples/minimal-advisor/) | A complete Core advisor in about 200 lines of standard-library Python, for a fictitious unit converter |
-| [examples/full-advisor/](examples/full-advisor/) | A complete Full advisor (`search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, atomic writes, exit 7) in standard-library Python |
+| [examples/full-advisor/](examples/full-advisor/) | A Full-level reference advisor (`search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, atomic writes, exit 7) in standard-library Python |
 | [examples/mcp-bridge/](examples/mcp-bridge/) | A generic, zero-dependency Python stdio MCP bridge that wraps any C5S-AP CLI advisor as an MCP server (section 3.2) |
 | [contract-test/](contract-test/) | A generic contract test for any implementation (section 12 of the specification) |
 | [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Who implements C5S-AP; what is planned; what changed |
@@ -82,7 +82,7 @@ The advisor uses no network. The AI agent, however, sees the drafts, samples and
 | [research_lab/](research_lab/) | Experiments around C5S-AP (multi-round sessions, session viewer, skill installer, synthetic sessions). Not part of the specification |
 
 ## Status
-Version 1.0, corrected after an external technical review, released and archived on Zenodo (DOI below). First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
+Version 1.0, corrected after an external technical review, ready for release. The copy archived on Zenodo and its DOI come with the release. First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cite
 See [CITATION.cff](CITATION.cff).
@@ -93,6 +93,6 @@ DOI: (assigned on release)
 
 ## License
 - Specification and documents: **CC BY 4.0**.
-- Schemas in [schemas/](schemas/), templates in [templates/](templates/), the minimal advisor in [examples/](examples/), the contract test in [contract-test/](contract-test/) and the Council's schemas, examples and checker in [extensions/council/](extensions/council/): **MIT**, so you can use them in any project.
+- Schemas in [schemas/](schemas/), templates in [templates/](templates/), the examples in [examples/](examples/) (minimal advisor, Full reference advisor and MCP bridge), the contract test in [contract-test/](contract-test/) and the Council's schemas, examples and checker in [extensions/council/](extensions/council/): **MIT**, so you can use them in any project.
 
 Created by **Wilfredo Barrios** · Coding5s, Guatemala · [software.coding5s.com](https://software.coding5s.com)
