@@ -51,7 +51,7 @@ The modes are not the conformance levels: in both modes, each advisor is **Core*
 - **What C5S-AP does not try to be:** live session state, mandatory daemons, undo and redo, real-time interactive editing, cloud accounts or telemetry. The advisor is a short-lived console program that reads what it is given and answers. Planned work is in the [ROADMAP](ROADMAP.md).
 
 ## Privacy
-The advisor uses no network. In many applications a draft describes the work, not the data; in others it holds real names (the teachers of a timetable, for example), and then the user should know that the agent sees them. The AI agent, however, sees the drafts, samples and messages it handles, and with a cloud model they travel to that service. For full privacy, combine the advisor with an agent that runs a local model ([section 10](spec/c5s-ap-1.0.md#10-security)).
+The advisor uses no network. The AI agent, however, sees the drafts, samples and messages it handles, and with a cloud model they travel to that service. In many applications a draft describes the work, not the data; in others it holds real names (the teachers of a timetable, for example), and then the user should know that the agent sees them. For full privacy, combine the advisor with an agent that runs a local model ([section 10](spec/c5s-ap-1.0.md#10-security)).
 
 ## The protocol at a glance
 **Every response uses the same envelope,** as one ASCII-only JSON object. Every command accepts `--user-lang` (the conversation) and, optionally, `--ui-lang` (the language of the user's screen):
@@ -76,6 +76,7 @@ The advisor uses no network. In many applications a draft describes the work, no
 | [contract-test/](contract-test/) | A generic contract test for any implementation (section 12 of the specification) |
 | [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Who implements C5S-AP; what is planned; what changed |
 | **Extension:** [Council of Advisors guide](guides/council.md) · [es](guides/council.es.md) · [draft 0.2.1](extensions/council-of-advisors.md) · [es](extensions/council-of-advisors.es.md) · [schemas and examples](extensions/council/) | Optional and experimental, not part of 1.0: several specialist advisors coordinated by a lead advisor |
+| [research_lab/](research_lab/) | Experiments around C5S-AP (multi-round sessions, session viewer, skill installer, synthetic sessions). Not part of the specification |
 
 ## Status
 Version 1.0, corrected after an external technical review, before its archived release. First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
@@ -84,6 +85,8 @@ Version 1.0, corrected after an external technical review, before its archived r
 See [CITATION.cff](CITATION.cff).
 
 > Barrios, W. (2026). *C5S-AP: Coding5s Advisory Protocol* (v1.0). Coding5s. https://github.com/WilfredoBarrios/c5s-ap
+
+DOI: (assigned on release)
 
 ## License
 - Specification and documents: **CC BY 4.0**.

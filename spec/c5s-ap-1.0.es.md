@@ -11,7 +11,7 @@
 **Nombre:** C5S-AP (*Coding5s Advisory Protocol*). El nombre honra su origen; el protocolo es de uso libre para cualquiera. No es el framework Coding5s: es solo el idioma de la conversación entre un agente y una aplicación.
 
 **Autor:** Wilfredo Barrios · Coding5s, Guatemala.
-**Versión:** 1.0 · 12 de diciembre de 2026.
+**Versión:** 1.0 · 16 de diciembre de 2026.
 **Licencia:** CC BY 4.0. Esquemas, plantillas, el asesor mínimo y la prueba de contrato: MIT.
 
 **Partes legibles por máquina:** los JSON Schema en [schemas/1.0/](../schemas/1.0/), un asesor mínimo en [examples/minimal-advisor/](../examples/minimal-advisor/) y la prueba de contrato en [contract-test/](../contract-test/).

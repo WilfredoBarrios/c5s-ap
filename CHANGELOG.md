@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0 · 2026-12-16
+First archived release of C5S-AP 1.0.
+- **The 1.0 core,** corrected after an external technical review: the envelope, the commands, the cards, errors and exit codes, languages, confidentiality and conformance levels (Core, Full, Full + MCP).
+- **`--ui-lang`:** the terms the advisor gives follow the language of the user's screen, not only the language of the conversation.
+- **Two modes with their guides:** Single Advisor (start here) and Council of Advisors.
+- **`AGENTS.md`** for AI agents that open the repository: how to implement C5S-AP in other software and how to maintain this repository.
+- **Council of advisors 0.2.1** as an optional extension, still a draft and not part of 1.0.
+- **Continuous integration** on Linux and Windows: the schema check, the Council check and the contract test against the minimal advisor.
+- **`ROADMAP.md`:** what is planned for 1.1, the Council 0.3 and later.
+- **`research_lab/`:** experiments around C5S-AP that are not part of the specification (multi-round sessions, session viewer, skill installer, synthetic sessions).
+
 ## Council of advisors · draft 0.2.1
 Fixes from an external review of 0.2 (the formats of the seal, the recipe and the fingerprint do not change, so the example seals stay the same):
 - **Directory card:** `sections: {"<section>": {schema_version, section_schema_hash, inputs, outputs}}` replaces `owns`, `section_schema`, `schema_version`, `inputs` and `outputs`, so a specialist that owns several sections declares the ports and the schema of each one. `sections` needs at least one entry. The lead's directory says `council: "0.2.1"`.

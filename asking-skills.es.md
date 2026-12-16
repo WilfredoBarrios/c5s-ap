@@ -1,7 +1,7 @@
 # Skills que preguntan: una asesoría entre el usuario, el agente de IA y el software
 
 **Autor:** Wilfredo Barrios · Coding5s, Guatemala
-**Versión:** 1.0 · 9 de diciembre de 2026
+**Versión:** 1.0 · 16 de diciembre de 2026
 **Licencia:** CC BY 4.0
 **Protocolo de referencia:** C5S-AP (*Coding5s Advisory Protocol*), abierto para cualquier software
 **Especificación:** https://github.com/WilfredoBarrios/c5s-ap

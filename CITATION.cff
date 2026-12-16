@@ -7,8 +7,8 @@ authors:
   - family-names: Barrios
     given-names: Wilfredo
     affiliation: "Coding5s, Guatemala"
-version: "1.0"
-date-released: "2026-12-09"
+version: "1.0.0"
+date-released: "2026-12-16"
 license: CC-BY-4.0
 repository-code: "https://github.com/WilfredoBarrios/c5s-ap"
 url: "https://github.com/WilfredoBarrios/c5s-ap"

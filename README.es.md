@@ -51,7 +51,7 @@ Los modos no son los niveles de conformidad: en los dos modos, cada asesor es **
 - **Lo que C5S-AP no intenta ser:** estado de sesión en vivo, demonios obligatorios, deshacer y rehacer, edición interactiva en tiempo real, cuentas en la nube ni telemetría. El asesor es un programa de consola de vida corta que lee lo que recibe y responde. Lo planeado está en el [ROADMAP](ROADMAP.md).
 
 ## Privacidad
-El asesor no usa la red. En muchas aplicaciones un borrador describe el trabajo, no los datos; en otras lleva nombres reales (los docentes de un horario, por ejemplo), y entonces el usuario debe saber que el agente los ve. El agente de IA, en cambio, ve los borradores, las muestras y los mensajes que maneja, y con un modelo en la nube esos datos viajan a ese servicio. Para una privacidad total, combina el asesor con un agente que use un modelo local ([sección 10](spec/c5s-ap-1.0.es.md#10-seguridad)).
+El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las muestras y los mensajes que maneja, y con un modelo en la nube esos datos viajan a ese servicio. En muchas aplicaciones un borrador describe el trabajo, no los datos; en otras lleva nombres reales (los docentes de un horario, por ejemplo), y entonces el usuario debe saber que el agente los ve. Para una privacidad total, combina el asesor con un agente que use un modelo local ([sección 10](spec/c5s-ap-1.0.es.md#10-seguridad)).
 
 ## El protocolo en breve
 **Todas las respuestas usan el mismo sobre,** como un solo objeto JSON solo ASCII. Toda orden acepta `--user-lang` (la conversación) y, de forma opcional, `--ui-lang` (el idioma de la pantalla del usuario):
@@ -76,6 +76,7 @@ El asesor no usa la red. En muchas aplicaciones un borrador describe el trabajo,
 | [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
 | [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Quién implementa C5S-AP; qué está planeado; qué cambió |
 | **Extensión:** [Guía del Consejo de asesores](guides/council.es.md) · [en](guides/council.md) · [borrador 0.2.1](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) · [esquemas y ejemplos](extensions/council/) | Opcional y experimental, no forma parte de la 1.0: varios asesores especialistas coordinados por un asesor líder |
+| [research_lab/](research_lab/) | Experimentos alrededor de C5S-AP (sesiones por rondas, visor de sesión, instalador de skills, sesiones sintéticas). No forma parte de la especificación |
 
 ## Estado
 Versión 1.0, corregida después de una revisión técnica externa, antes de su publicación archivada. Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
@@ -84,6 +85,8 @@ Versión 1.0, corregida después de una revisión técnica externa, antes de su 
 Ver [CITATION.cff](CITATION.cff).
 
 > Barrios, W. (2026). *C5S-AP: Coding5s Advisory Protocol* (v1.0). Coding5s. https://github.com/WilfredoBarrios/c5s-ap
+
+DOI: (se asigna al publicar)
 
 ## Licencia
 - Especificación y documentos: **CC BY 4.0**.

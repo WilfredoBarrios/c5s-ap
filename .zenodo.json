@@ -1,0 +1,23 @@
+{
+  "title": "C5S-AP: Coding5s Advisory Protocol",
+  "description": "An open protocol for three-party advisory sessions between users, AI agents and software. The skill teaches the method; the software answers the agent's questions with verified knowledge, supplies its own interface terms in the user's language, and only reveals what its interface lets the user do.",
+  "creators": [
+    {
+      "name": "Barrios, Wilfredo",
+      "affiliation": "Coding5s, Guatemala"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "upload_type": "software",
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "protocol",
+    "mcp",
+    "cli",
+    "human-in-the-loop",
+    "asking-skills"
+  ]
+}

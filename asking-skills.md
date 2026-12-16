@@ -1,7 +1,7 @@
 # Asking Skills: a three-party advisory pattern for users, AI agents and software
 
 **Author:** Wilfredo Barrios · Coding5s, Guatemala
-**Version:** 1.0 · December 9, 2026
+**Version:** 1.0 · December 16, 2026
 **License:** CC BY 4.0
 **Reference protocol:** C5S-AP (*Coding5s Advisory Protocol*), open to any software
 **Specification:** https://github.com/WilfredoBarrios/c5s-ap
