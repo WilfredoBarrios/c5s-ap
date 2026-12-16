@@ -606,7 +606,7 @@ C5S-AP no supone nada sobre el dominio: sirve para un generador de datos, un edi
 - **Campos propios en `data`:** libres. Los campos del sobre no se cambian ni se reusan con otro sentido (sección 4.5).
 
 ### 15.4 Kit de adopción y lista de comprobación
-- **Kit:** los esquemas ([schemas/1.0/](../schemas/1.0/)), un asesor mínimo de nivel Básico ([examples/minimal-advisor/](../examples/minimal-advisor/)) y un asesor de referencia de nivel Completo ([examples/full-advisor/](../examples/full-advisor/)) en Python con la biblioteca estándar, las plantillas de envoltura ([templates/](../templates/)) y la prueba de contrato ([contract-test/](../contract-test/)).
+- **Kit:** los esquemas ([schemas/1.0/](../schemas/1.0/)), un asesor mínimo de nivel Básico ([examples/minimal-advisor/](../examples/minimal-advisor/)), un asesor de referencia de nivel Completo ([examples/full-advisor/](../examples/full-advisor/)) y un puente genérico CLI a MCP ([examples/mcp-bridge/](../examples/mcp-bridge/)) en Python con la biblioteca estándar, las plantillas de envoltura ([templates/](../templates/)) y la prueba de contrato ([contract-test/](../contract-test/)).
 - **Lista de comprobación:**
   1. Cada respuesta es un solo objeto JSON solo ASCII, válido contra los esquemas.
   2. Toda orden acepta `--user-lang`; sin él, `C5S-LANG-001`; con un idioma que no tiene, `C5S-LANG-002`. Si acepta `--ui-lang`, `user_terms.lang` lo sigue y `hello` informa `ui_lang`.

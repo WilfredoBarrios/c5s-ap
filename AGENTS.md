@@ -14,7 +14,7 @@ Your user gave you this repository (or the path to their fork) and wants their s
 1. [README.md](README.md): what C5S-AP is, the two modes and whether it fits.
 2. The guide of the mode you choose: [guides/single-advisor.md](guides/single-advisor.md) (almost always) or [guides/council.md](guides/council.md). The guide is your step-by-step plan; it links each step to the specification.
 3. The specification, section by section as the guide sends you: [spec/c5s-ap-1.0.md](spec/c5s-ap-1.0.md). It is the normative text; when a guide and the specification disagree, the specification wins.
-4. As you implement: [examples/minimal-advisor/](examples/minimal-advisor/) (Core), [examples/full-advisor/](examples/full-advisor/) (Full), [schemas/1.0/](schemas/1.0/), [templates/](templates/) and [contract-test/](contract-test/).
+4. As you implement: [examples/minimal-advisor/](examples/minimal-advisor/) (Core), [examples/full-advisor/](examples/full-advisor/) (Full), [examples/mcp-bridge/](examples/mcp-bridge/) (generic CLI-to-MCP bridge), [schemas/1.0/](schemas/1.0/), [templates/](templates/) and [contract-test/](contract-test/).
 
 You do not need [asking-skills.md](asking-skills.md) to implement the protocol; it explains the idea behind it.
 
@@ -49,6 +49,7 @@ These rules keep the published protocol consistent.
   - `python extensions/council/check_examples.py` (needs `jsonschema`; see [extensions/council/README.md](extensions/council/README.md))
   - `python examples/minimal-advisor/test_minimal_advisor.py` (the contract test against the minimal Core advisor)
   - `python examples/full-advisor/test_full_advisor.py` (the contract test against the Full reference advisor)
+  - `python examples/mcp-bridge/test_mcp_bridge.py` (the stdio MCP bridge tests over Core and Full advisors)
   The same checks run in continuous integration on every push and pull request.
 - **Public repository:** only what an adopter needs. No internal documents of any adopter, no other products named as competitors, no release dates.
 - Visible changes go to [CHANGELOG.md](CHANGELOG.md); plans to [ROADMAP.md](ROADMAP.md).

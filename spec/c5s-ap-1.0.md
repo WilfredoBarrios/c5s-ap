@@ -606,7 +606,7 @@ C5S-AP assumes nothing about the domain: it works for a data generator, an image
 - **Own fields in `data`:** free. Envelope fields are never changed or reused with another meaning (section 4.5).
 
 ### 15.4 Adoption kit and checklist
-- **Kit:** the schemas ([schemas/1.0/](../schemas/1.0/)), a minimal Core advisor ([examples/minimal-advisor/](../examples/minimal-advisor/)) and a Full reference advisor ([examples/full-advisor/](../examples/full-advisor/)) in standard-library Python, the wrapper templates ([templates/](../templates/)) and the contract test ([contract-test/](../contract-test/)).
+- **Kit:** the schemas ([schemas/1.0/](../schemas/1.0/)), a minimal Core advisor ([examples/minimal-advisor/](../examples/minimal-advisor/)), a Full reference advisor ([examples/full-advisor/](../examples/full-advisor/)) and a generic CLI-to-MCP bridge ([examples/mcp-bridge/](../examples/mcp-bridge/)) in standard-library Python, the wrapper templates ([templates/](../templates/)) and the contract test ([contract-test/](../contract-test/)).
 - **Checklist:**
   1. Every response is one ASCII-only JSON object, valid against the schemas.
   2. Every command accepts `--user-lang`; without it, `C5S-LANG-001`; with a language it does not have, `C5S-LANG-002`. If it accepts `--ui-lang`, `user_terms.lang` follows it and `hello` reports `ui_lang`.

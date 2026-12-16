@@ -86,7 +86,7 @@ The skill carries only how to reach the advisor and the golden rule; the method 
 
 - A console executable with no windows ([section 3.1](../spec/c5s-ap-1.0.md#31-command-line-required)), installed with the application and with its version. Why: it answers for what is installed ([section 2](../spec/c5s-ap-1.0.md#2-principles), principle 1).
 - Put it next to the application. The skill finds it by that known install path, or the installer writes the path into the skill (step 8). Do not add it to PATH. Why: running agents only see PATH changes after a restart, another version earlier on PATH could answer, and the user did not ask to change their system.
-- If you offer MCP, it is the same executable with `mcp` ([section 3.2](../spec/c5s-ap-1.0.md#32-mcp-recommended)).
+- If you offer MCP, it is the same executable with `mcp` ([section 3.2](../spec/c5s-ap-1.0.md#32-mcp-recommended)), or you can wrap any CLI advisor immediately with the generic bridge in [examples/mcp-bridge/](../examples/mcp-bridge/).
 
 ## Step 7. The skill for each agent
 

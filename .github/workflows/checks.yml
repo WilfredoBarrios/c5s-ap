@@ -29,3 +29,5 @@ jobs:
         run: python examples/minimal-advisor/test_minimal_advisor.py
       - name: Contract test against the Full reference advisor
         run: python examples/full-advisor/test_full_advisor.py
+      - name: Generic C5S-AP to MCP stdio bridge tests
+        run: python examples/mcp-bridge/test_mcp_bridge.py

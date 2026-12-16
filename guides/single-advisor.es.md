@@ -86,7 +86,7 @@ La skill lleva solo cómo llegar al asesor y la regla de oro; el método vive en
 
 - Un ejecutable de consola sin ventanas ([sección 3.1](../spec/c5s-ap-1.0.es.md#31-línea-de-comandos-obligatorio)), instalado con la aplicación y con su misma versión. Por qué: responde por lo que está instalado ([sección 2](../spec/c5s-ap-1.0.es.md#2-principios), principio 1).
 - Ponlo junto a la aplicación. La skill lo encuentra por esa ruta de instalación conocida, o el instalador escribe la ruta en la skill (paso 8). No lo agregues al PATH. Por qué: los agentes que ya están abiertos solo ven los cambios del PATH al reiniciar, otra versión que esté antes en el PATH podría responder, y el usuario no pidió cambiar su sistema.
-- Si ofreces MCP, es el mismo ejecutable con `mcp` ([sección 3.2](../spec/c5s-ap-1.0.es.md#32-mcp-recomendado)).
+- Si ofreces MCP, es el mismo ejecutable con `mcp` ([sección 3.2](../spec/c5s-ap-1.0.es.md#32-mcp-recomendado)), o puedes envolver cualquier asesor CLI al instante con el puente genérico de [examples/mcp-bridge/](../examples/mcp-bridge/).
 
 ## Paso 7. La skill de cada agente
 
