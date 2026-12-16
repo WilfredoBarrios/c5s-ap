@@ -68,6 +68,8 @@ Los dos profesionales hablan entre ellos en un idioma técnico común, y el clie
 | **Agente** | Pregunta al software y al usuario; propone opciones; prueba; valida; explica y enseña | decide lo que le toca al usuario; usa algo que el software no confirmó; traduce a su manera un término de la interfaz |
 | **Software** | Dice qué puede hacer y cómo, con ejemplos verificados; prueba sin consecuencias; valida; crea el resultado | le habla al usuario directamente; supone qué agente le pregunta; revela algo fuera de su alcance (sección 7) |
 
+El agente (intérprete) puede ser una herramienta externa de IA (por línea de comandos o MCP) o un panel de asistente embebido dentro de la propia aplicación, llamando al mismo asesor.
+
 ## 4. Los cuatro trabajos de la skill
 
 ### 4.1 Preguntarle al software

@@ -34,7 +34,7 @@
 > **The user decides, the interpreter proposes and the advisor confirms.**
 
 - **User:** the person. Decides what they want and makes the decisions that are theirs.
-- **Interpreter:** the AI agent (Claude Code, Codex, Antigravity or another). Talks with the user in the user's language and with the advisor in the protocol's language.
+- **Interpreter:** the AI agent that mediates between user and advisor. It is channel-agnostic: it can be an **external agent** (Claude Code, Codex, Antigravity, an MCP client or a local-model agent) **or an embedded assistant built into the application itself** (connected to a user-configured API or a local model) calling the same advisor binary. It talks with the user in the user's language and with the advisor in the protocol's language.
 - **Advisor:** the application's console binary (non-normative example: `ixim-blueprint.exe`). Knows everything the application lets the user do: answers, teaches, validates, fixes, and builds the draft and a small sample.
 - **Interface:** the windowed application (non-normative example: Ixim Studio). There the user reviews, polishes and produces the final result.
 - **Runner** (optional): produces the final result at volume, without windows.

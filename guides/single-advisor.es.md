@@ -103,6 +103,7 @@ Copia de [templates/](../templates/) y adapta; no escribas la skill desde cero. 
 - **Rutas en Windows:** PowerShell no expande `%LOCALAPPDATA%` (esa es sintaxis de `cmd`). Usa `$env:LOCALAPPDATA`, y el operador de llamada `&` para ejecutar una ruta entre comillas. Prueba la línea en la consola que de verdad usa el agente.
 - **Sombra:** una skill personal con el mismo nombre puede ocultar la del proyecto. Usa un nombre distintivo, y quita las skills personales cuando evalúes (paso 9).
 - Los agentes cambian sus carpetas y formatos: revisa su documentación oficial antes de implementar.
+- **Asistente embebido dentro de la aplicación:** si la mayoría de tus usuarios trabaja solo en la interfaz gráfica y nunca instala agentes de consola, tu aplicación igualmente puede usar C5S-AP: un panel de asistente embebido (conectado a la API configurada por el cliente o a un modelo local) actúa como el Intérprete ([sección 1](../spec/c5s-ap-1.0.es.md#1-roles)) llamando exactamente al mismo binario asesor, manteniendo una sola fuente de verdad para ambos canales.
 
 Si no puedes abrir esas páginas (sin acceso a la web), usa las rutas de la tabla y dile a tu usuario que no están verificadas para las versiones de agente que tiene.
 

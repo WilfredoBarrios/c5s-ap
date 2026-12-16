@@ -68,6 +68,8 @@ The two professionals share a technical language, and the client never needs to 
 | **Agent** | Asks the software and the user; proposes options; tests; validates; explains and teaches | makes the user's decisions; uses anything the software did not confirm; translates an interface term in its own way |
 | **Software** | States what it can do and how, with verified examples; tests without side effects; validates; builds the result | talks to the user directly; assumes which agent is asking; reveals anything outside its scope (section 7) |
 
+The agent (interpreter) can be an external AI tool (CLI or MCP) or an embedded assistant panel inside the application itself, calling the same advisor.
+
 ## 4. The four jobs of the skill
 
 ### 4.1 Asking the software

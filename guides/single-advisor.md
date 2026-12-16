@@ -103,6 +103,7 @@ Copy from [templates/](../templates/) and adapt; do not write the skill from scr
 - **Windows paths:** PowerShell does not expand `%LOCALAPPDATA%` (that is `cmd` syntax). Use `$env:LOCALAPPDATA`, and the call operator `&` to run a quoted path. Test the line in the shell the agent really uses.
 - **Shadowing:** a personal skill with the same name can hide the project's one. Use a distinctive name, and remove personal skills when you evaluate (step 9).
 - Agents change their folders and formats: check the official docs before you implement.
+- **Embedded in-app assistant:** if most of your users work only in the graphical interface and never install external CLI agents, your application can still use C5S-AP—an embedded assistant panel (using a user-configured API or local model) acts as the Interpreter ([section 1](../spec/c5s-ap-1.0.md#1-roles)) calling the exact same advisor binary, so you maintain one source of truth for both channels.
 
 If you cannot open those pages (no web access), use the paths of the table, and tell your user that they are not verified for the agent versions they have.
 

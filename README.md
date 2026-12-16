@@ -22,7 +22,7 @@ flowchart LR
 
 - **The agent never invents:** everything in the result was confirmed by the software.
 - **Always up to date:** the software answers with what the installed version can do.
-- **Any agent:** command line with JSON, or MCP. Each agent only needs a thin wrapper.
+- **Any agent, external or embedded:** command line with JSON, or MCP. The same advisor can serve external agents (Claude Code, Codex, Antigravity, MCP clients) for technical users **and** an embedded assistant panel inside your own application (using a customer-configured API or local model) for users who never open a terminal, without duplicating domain rules or validators.
 - **The user's language:** the agent talks in the user's language and quotes the interface exactly as the user's screen shows it.
 - **Confidential by design:** the software only reveals what its own interface lets the user do.
 
@@ -47,6 +47,7 @@ The modes are not the conformance levels: in both modes, each advisor is **Core*
 
 ## Is C5S-AP right for my software?
 - **Ideal fit:** software that builds or validates drafts, projects, plans or configurations with rules that can be checked without the interface. The advisor says what is possible, checks a draft and builds a file that the user opens in the interface.
+- **Who benefits most:** desktop tools, open-source projects and small-to-medium teams that want reliable AI support across agents without building or funding LLM infrastructure, as well as larger suites that want to decouple domain truth and validation from any single model vendor (feeding both external agents and an in-app assistant from one advisor).
 - **Partial fit:** live editors with heavy content (for example a drag-and-drop editor with no saved project file), or systems around a live database. Use the core (`explain`, `can`, `user_terms`, and `validate` over a small facade of what the user wants to change) without forcing the whole build cycle.
 - **What C5S-AP does not try to be:** live session state, mandatory daemons, undo and redo, real-time interactive editing, cloud accounts or telemetry. The advisor is a short-lived console program that reads what it is given and answers. Planned work is in the [ROADMAP](ROADMAP.md).
 

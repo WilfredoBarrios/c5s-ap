@@ -34,7 +34,7 @@
 > **El usuario decide, el intérprete propone y el asesor confirma.**
 
 - **Usuario:** la persona. Decide qué quiere y toma las decisiones que le tocan.
-- **Intérprete:** el agente de IA (Claude Code, Codex, Antigravity u otro). Conversa con el usuario en su idioma y con el asesor en el idioma del protocolo.
+- **Intérprete:** el agente de IA que media entre el usuario y el asesor. Es agnóstico al canal: puede ser un **agente externo** (Claude Code, Codex, Antigravity, un cliente MCP o un agente con modelo local) **o un asistente embebido dentro de la propia aplicación** (conectado a una API configurada por el cliente o a un modelo local) que llama al mismo binario asesor. Conversa con el usuario en su idioma y con el asesor en el idioma del protocolo.
 - **Asesor:** el binario de consola de la aplicación (ejemplo no normativo: `ixim-blueprint.exe`). Sabe todo lo que la aplicación permite hacer: responde, enseña, valida, corrige y construye el borrador y una muestra pequeña.
 - **Interfaz:** la aplicación con ventanas (ejemplo no normativo: Ixim Studio). Ahí el usuario revisa, pule y produce el resultado final.
 - **Ejecutor** (opcional): produce el resultado final en volumen, sin ventanas.

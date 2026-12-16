@@ -22,7 +22,7 @@ flowchart LR
 
 - **El agente nunca inventa:** todo lo que va en el resultado lo confirmó el software.
 - **Siempre al día:** el software responde con lo que sabe hacer la versión instalada.
-- **Cualquier agente:** línea de comandos con JSON, o MCP. Cada agente solo necesita una envoltura delgada.
+- **Cualquier agente, externo o embebido:** línea de comandos con JSON, o MCP. El mismo asesor puede alimentar tanto a agentes externos (Claude Code, Codex, Antigravity, clientes MCP) para usuarios técnicos **como** a un panel de asistente embebido dentro de tu propia aplicación (con la API configurada por el cliente o un modelo local) para usuarios que nunca abren una terminal, sin duplicar reglas ni validadores.
 - **El idioma del usuario:** el agente habla en el idioma del usuario y cita la interfaz tal como la muestra la pantalla del usuario.
 - **Confidencial por diseño:** el software solo revela lo que su propia interfaz le permite hacer al usuario.
 
@@ -47,6 +47,7 @@ Los modos no son los niveles de conformidad: en los dos modos, cada asesor es **
 
 ## ¿Le conviene C5S-AP a mi software?
 - **Encaje ideal:** software que construye o valida borradores, proyectos, planos o configuraciones con reglas que se pueden comprobar sin la interfaz. El asesor dice qué se puede hacer, revisa un borrador y construye un archivo que el usuario abre en la interfaz.
+- **Quién obtiene mayor retorno:** herramientas de escritorio, proyectos de código abierto y equipos pequeños o medianos que quieren dar soporte serio a cualquier IA sin construir ni costear infraestructura propia de modelos, así como suites grandes que buscan desacoplar la verdad del dominio y la validación de cualquier proveedor de LLM (alimentando desde un mismo asesor tanto agentes externos como un asistente propio dentro de la aplicación).
 - **Encaje parcial:** editores en vivo con contenido pesado (por ejemplo, un editor de arrastrar y soltar sin archivo de proyecto guardado), o sistemas alrededor de una base de datos viva. Usa el núcleo (`explain`, `can`, `user_terms`, y `validate` sobre una fachada pequeña de lo que el usuario quiere cambiar) sin forzar todo el ciclo de construcción.
 - **Lo que C5S-AP no intenta ser:** estado de sesión en vivo, demonios obligatorios, deshacer y rehacer, edición interactiva en tiempo real, cuentas en la nube ni telemetría. El asesor es un programa de consola de vida corta que lee lo que recibe y responde. Lo planeado está en el [ROADMAP](ROADMAP.md).
 
