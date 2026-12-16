@@ -79,7 +79,7 @@ El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las mues
 | [research_lab/](research_lab/) | Experimentos alrededor de C5S-AP (sesiones por rondas, visor de sesión, instalador de skills, sesiones sintéticas). No forma parte de la especificación |
 
 ## Estado
-Versión 1.0, corregida después de una revisión técnica externa, antes de su publicación archivada. Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
+Versión 1.0, corregida después de una revisión técnica externa, publicada y archivada en Zenodo (DOI abajo). Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cómo citar
 Ver [CITATION.cff](CITATION.cff).

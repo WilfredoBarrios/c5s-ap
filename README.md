@@ -79,7 +79,7 @@ The advisor uses no network. The AI agent, however, sees the drafts, samples and
 | [research_lab/](research_lab/) | Experiments around C5S-AP (multi-round sessions, session viewer, skill installer, synthetic sessions). Not part of the specification |
 
 ## Status
-Version 1.0, corrected after an external technical review, before its archived release. First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
+Version 1.0, corrected after an external technical review, released and archived on Zenodo (DOI below). First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cite
 See [CITATION.cff](CITATION.cff).
