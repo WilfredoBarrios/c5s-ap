@@ -74,6 +74,7 @@ The advisor uses no network. The AI agent, however, sees the drafts, samples and
 | [templates/](templates/) | Wrappers to copy: `SKILL.md`, `AGENTS.md`, MCP configuration, an `about` response |
 | [schemas/1.0/](schemas/1.0/) | JSON Schemas (2020-12) of the envelope, errors, diagnostics, cards, `ask_user`, `hello`, `can` and written files, with examples and `check_schemas.py` |
 | [examples/minimal-advisor/](examples/minimal-advisor/) | A complete Core advisor in about 200 lines of standard-library Python, for a fictitious unit converter |
+| [examples/full-advisor/](examples/full-advisor/) | A complete Full advisor (`search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, atomic writes, exit 7) in standard-library Python |
 | [contract-test/](contract-test/) | A generic contract test for any implementation (section 12 of the specification) |
 | [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Who implements C5S-AP; what is planned; what changed |
 | **Extension:** [Council of Advisors guide](guides/council.md) · [es](guides/council.es.md) · [draft 0.2.1](extensions/council-of-advisors.md) · [es](extensions/council-of-advisors.es.md) · [schemas and examples](extensions/council/) | Optional and experimental, not part of 1.0: several specialist advisors coordinated by a lead advisor |

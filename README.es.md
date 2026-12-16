@@ -74,6 +74,7 @@ El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las mues
 | [templates/](templates/) | Envolturas para copiar: `SKILL.md`, `AGENTS.md`, configuración MCP y una respuesta de `about` |
 | [schemas/1.0/](schemas/1.0/) | Los JSON Schema (2020-12) del sobre, los errores, los diagnósticos, las fichas, `ask_user`, `hello`, `can` y los archivos escritos, con ejemplos y `check_schemas.py` |
 | [examples/minimal-advisor/](examples/minimal-advisor/) | Un asesor completo de nivel Básico en unas 200 líneas de Python con la biblioteca estándar, para un conversor de unidades ficticio |
+| [examples/full-advisor/](examples/full-advisor/) | Un asesor completo de nivel Completo (`search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, escritura atómica, código 7) en Python con la biblioteca estándar |
 | [contract-test/](contract-test/) | Una prueba de contrato genérica para cualquier implementación (sección 12 de la especificación) |
 | [ADOPTERS.md](ADOPTERS.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Quién implementa C5S-AP; qué está planeado; qué cambió |
 | **Extensión:** [Guía del Consejo de asesores](guides/council.es.md) · [en](guides/council.md) · [borrador 0.2.1](extensions/council-of-advisors.es.md) · [en](extensions/council-of-advisors.md) · [esquemas y ejemplos](extensions/council/) | Opcional y experimental, no forma parte de la 1.0: varios asesores especialistas coordinados por un asesor líder |

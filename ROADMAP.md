@@ -7,7 +7,6 @@ What comes after C5S-AP 1.0 and the Council of advisors 0.2.1. Nothing here is p
 - **Session trace (optional extension, planned):** a format for recording a session so a viewer can monitor it. Working in Ixim Studio and K'awex; it will be specified after field testing. See [research_lab/session-viewer.md](research_lab/session-viewer.md).
 - **`unknown` in `can`:** a third answer, for when the advisor cannot tell yet, besides yes and no.
 - **CJK and UTF-8 over MCP:** a note on the size cost of ASCII escaping (`\uXXXX`) for Chinese, Japanese and Korean text, and when an MCP transport may send UTF-8 directly.
-- **A Full reference advisor:** an example at the Full level (`validate`, `build`, `sample`, atomic writes, `data.written`, exit code 7, `ask_user`) next to the Core one.
 
 ## Council of advisors 0.3
 - **Artifacts between specialists:** a port name in `data.written[]`, and `--port-in <port>=<path>` in a specialist's `validate`, `try` and `build`, so a downstream specialist can read what an upstream one built.
