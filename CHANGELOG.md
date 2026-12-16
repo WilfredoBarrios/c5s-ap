@@ -3,11 +3,14 @@
 ## 1.0.0 · 2026-12-16
 First archived release of C5S-AP 1.0.
 - **The 1.0 core,** corrected after an external technical review: the envelope, the commands, the cards, errors and exit codes, languages, confidentiality and conformance levels (Core, Full, Full + MCP).
+- **`about` is optional at every level:** commercial and enterprise adopters do not have to expose `about` or link to this repository in user-facing output; the contract test validates `about` when implemented and accepts exit code 2 when omitted.
+- **Channel-agnostic Interpreter:** clarified in the specification, README, *Asking Skills* and Single Advisor guide that the same advisor can serve both external agents (CLI or MCP) and an embedded in-app assistant without duplicating domain rules or validators.
 - **`--ui-lang`:** the terms the advisor gives follow the language of the user's screen, not only the language of the conversation.
 - **Two modes with their guides:** Single Advisor (start here) and Council of Advisors.
+- **Runnable reference implementations (MIT, standard-library Python):** Core minimal advisor (`examples/minimal-advisor/`), Full reference advisor (`examples/full-advisor/` covering `search`, `can`, `draft`, `try`, `validate`, `build`, `sample`, `ask_user`, atomic writes and exit code 7), and a generic CLI-to-MCP stdio bridge (`examples/mcp-bridge/`).
 - **`AGENTS.md`** for AI agents that open the repository: how to implement C5S-AP in other software and how to maintain this repository.
 - **Council of advisors 0.2.1** as an optional extension, still a draft and not part of 1.0.
-- **Continuous integration** on Linux and Windows: the schema check, the Council check and the contract test against the minimal advisor.
+- **Continuous integration** on Linux and Windows: the schema check, the Council check, the Core and Full contract tests, and the stdio MCP bridge tests.
 - **`ROADMAP.md`:** what is planned for 1.1, the Council 0.3 and later.
 - **`research_lab/`:** experiments around C5S-AP that are not part of the specification (multi-round sessions, session viewer, skill installer, synthetic sessions).
 
