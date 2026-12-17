@@ -1,5 +1,7 @@
 # C5S-AP · Coding5s Advisory Protocol
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311653.svg)](https://doi.org/10.5281/zenodo.25311653)
+
 **An open protocol for three-party advisory sessions between users, AI agents and software.**
 
 > *Versión en español: [README.es.md](README.es.md)*
