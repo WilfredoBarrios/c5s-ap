@@ -82,14 +82,14 @@ El asesor no usa la red. El agente de IA, en cambio, ve los borradores, las mues
 | [research_lab/](research_lab/) | Experimentos alrededor de C5S-AP (sesiones por rondas, visor de sesión, instalador de skills, sesiones sintéticas). No forma parte de la especificación |
 
 ## Estado
-Versión 1.0, corregida después de una revisión técnica externa, lista para publicar. La copia archivada en Zenodo y su DOI llegan con la publicación. Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
+Versión 1.0, corregida después de una revisión técnica externa, publicada y archivada en Zenodo. Primera implementación: Ixim Studio (Completo + MCP, verificado con la prueba de contrato); el resto del software de la suite Coding5s está en desarrollo ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cómo citar
 Ver [CITATION.cff](CITATION.cff).
 
 > Barrios, W. (2026). *C5S-AP: Coding5s Advisory Protocol* (v1.0). Coding5s. https://github.com/WilfredoBarrios/c5s-ap
 
-DOI: (se asigna al publicar)
+DOI: [10.5281/zenodo.25311654](https://doi.org/10.5281/zenodo.25311654) · Todas las versiones: [10.5281/zenodo.25311653](https://doi.org/10.5281/zenodo.25311653)
 
 ## Licencia
 - Especificación y documentos: **CC BY 4.0**.

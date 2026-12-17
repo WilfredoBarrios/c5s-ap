@@ -82,14 +82,14 @@ The advisor uses no network. The AI agent, however, sees the drafts, samples and
 | [research_lab/](research_lab/) | Experiments around C5S-AP (multi-round sessions, session viewer, skill installer, synthetic sessions). Not part of the specification |
 
 ## Status
-Version 1.0, corrected after an external technical review, ready for release. The copy archived on Zenodo and its DOI come with the release. First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
+Version 1.0, corrected after an external technical review, released and archived on Zenodo. First implementation: Ixim Studio (Full + MCP, verified with the contract test); other software of the Coding5s suite is in progress ([ADOPTERS.md](ADOPTERS.md)).
 
 ## Cite
 See [CITATION.cff](CITATION.cff).
 
 > Barrios, W. (2026). *C5S-AP: Coding5s Advisory Protocol* (v1.0). Coding5s. https://github.com/WilfredoBarrios/c5s-ap
 
-DOI: (assigned on release)
+DOI: [10.5281/zenodo.25311654](https://doi.org/10.5281/zenodo.25311654) · All versions: [10.5281/zenodo.25311653](https://doi.org/10.5281/zenodo.25311653)
 
 ## License
 - Specification and documents: **CC BY 4.0**.
